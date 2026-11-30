@@ -59,6 +59,7 @@
       margin: 4px 0 0;
       font-size: 12px;
       color: var(--text-muted);
+      line-height: 1.4;
     }
 
     .tabs {
@@ -473,7 +474,7 @@
   <div class="container">
     <div class="header">
       <h1>NOVA LOUNGE</h1>
-      <p>ПН–ЧТ: до 02:00 · ПТ–СБ: до 04:00 · Оплата в заведении</p>
+      <p>ПН–ЧТ: 12:00–02:00 · ПТ: 12:00–04:00 · СБ: 15:00–04:00 · ВС: 15:00–02:00</p>
     </div>
 
     <div class="tabs">
@@ -497,11 +498,11 @@
           <div class="stat-card">
             <div class="stat-label">Зона и время</div>
             <div class="stat-value" id="zoneShortEl" style="font-size: 15px; line-height: 1.3;">1 этаж</div>
-            <div class="stat-sub" id="scheduleHintEl">ПН–ЧТ: до 02:00</div>
+            <div class="stat-sub" id="scheduleHintEl">12:00–02:00</div>
           </div>
         </div>
         <div class="summary-footer">
-          <span class="badge" id="ruleBadgeEl">ПН–ЧТ: до 02:00</span>
+          <span class="badge" id="ruleBadgeEl">ПН–ЧТ: 12:00–02:00</span>
           <button type="button" class="btn-ghost" onclick="resetAll()">Сбросить</button>
         </div>
       </div>
@@ -549,11 +550,29 @@
             <span class="card-title">Предзаказ: кальян и чай</span>
           </div>
 
-          <!-- Классический кальян (1590 ₽) + выбор чая 600 / 1200 мл -->
-          <div class="item-row">
+          <!-- Бизнес-перекур (1290 ₽) — только ПН–ПТ до 17:00 -->
+          <div class="item-row" id="businessRow">
+            <div style="flex: 1;">
+              <div class="item-name">Бизнес-перекур (кальян + чай 600 мл)</div>
+              <div class="item-desc">ПН–ПТ до 17:00 · чай 600 мл включён</div>
+              <div class="item-price">1 290 ₽</div>
+              <div style="margin-top: 8px;">
+                <label for="businessTeaFlavor">Чай (600 мл)</label>
+                <select id="businessTeaFlavor" class="tea-flavor-select" onchange="recalc()"></select>
+              </div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeCount('business', -1)">−</button>
+              <span class="step-val" id="count-business">0</span>
+              <button type="button" class="step-btn" onclick="changeCount('business', 1)">+</button>
+            </div>
+          </div>
+
+          <!-- Классический кальян (1590 ₽) — в будни после 17:00, в СБ–ВС с открытия -->
+          <div class="item-row" id="hookahRow">
             <div style="flex: 1;">
               <div class="item-name">Кальян классический</div>
-              <div class="item-desc">Кальян без чая — 1 590 ₽. Можно добавить чай 600 или 1200 мл</div>
+              <div class="item-desc">Кальян — 1 590 ₽. Можно добавить чай 600 или 1200 мл</div>
               <div class="item-price">1 590 ₽</div>
               <div class="row-2" style="margin-top: 8px;">
                 <div>
@@ -577,29 +596,11 @@
             </div>
           </div>
 
-          <!-- Бизнес-перекур (1290 ₽) до 17:00 — только 600 мл -->
-          <div class="item-row" id="businessRow">
-            <div style="flex: 1;">
-              <div class="item-name">Бизнес-перекур (кальян + чай 600 мл)</div>
-              <div class="item-desc">Действует только до 17:00 · подача чая строго 600 мл</div>
-              <div class="item-price">1 290 ₽</div>
-              <div style="margin-top: 8px;">
-                <label for="businessTeaFlavor">Чай (600 мл)</label>
-                <select id="businessTeaFlavor" class="tea-flavor-select" onchange="recalc()"></select>
-              </div>
-            </div>
-            <div class="stepper">
-              <button type="button" class="step-btn" onclick="changeCount('business', -1)">−</button>
-              <span class="step-val" id="count-business">0</span>
-              <button type="button" class="step-btn" onclick="changeCount('business', 1)">+</button>
-            </div>
-          </div>
-
-          <!-- Комбо: 2 кальяна (2790 ₽) после 17:00 -->
+          <!-- Комбо: 2 кальяна (2790 ₽) — в ПН–ПТ после 17:00, в СБ–ВС с открытия -->
           <div class="item-row" id="comboRow">
             <div style="flex: 1;">
               <div class="item-name">Комбо: 2 кальяна</div>
-              <div class="item-desc">Доступно после 17:00</div>
+              <div class="item-desc" id="comboDescEl">Доступно после 17:00</div>
               <div class="item-price">2 790 ₽</div>
             </div>
             <div class="stepper">
@@ -684,8 +685,8 @@
         <div class="menu-cat-title">Кальянная карта</div>
         <div class="item-desc">
           • Классический кальян — 1 590 ₽<br />
-          • Бизнес-перекур (до 17:00, кальян + чай 600 мл) — 1 290 ₽<br />
-          • Комбо: 2 кальяна (после 17:00) — 2 790 ₽<br />
+          • Бизнес-перекур (ПН–ПТ до 17:00, кальян + чай 600 мл) — 1 290 ₽<br />
+          • Комбо: 2 кальяна (ПН–ПТ после 17:00; СБ–ВС с открытия) — 2 790 ₽<br />
           • Крепкие табаки — 2 080 ₽ (Трофимов, Бонч, Jent cigar, Tangiers)
         </div>
 
@@ -825,22 +826,46 @@
       }
     }
 
-    function isWeekendFridayOrSaturday() {
+    // 0 = ВС, 1 = ПН, 2 = ВТ, 3 = СР, 4 = ЧТ, 5 = ПТ, 6 = СБ
+    function getDayOfWeek() {
       const val = document.getElementById("dateInput").value;
-      if (!val) return false;
+      if (!val) return 1;
       const [y, m, d] = val.split("-").map(Number);
-      const day = new Date(y, m - 1, d).getDay();
-      return day === 5 || day === 6;
+      return new Date(y, m - 1, d).getDay();
+    }
+
+    function isSaturdayOrSunday() {
+      const dow = getDayOfWeek();
+      return dow === 6 || dow === 0;
+    }
+
+    function isFridayOrSaturday() {
+      const dow = getDayOfWeek();
+      return dow === 5 || dow === 6;
+    }
+
+    // ПН–ЧТ: 12:00–02:00; ПТ: 12:00–04:00; СБ: 15:00–04:00; ВС: 15:00–02:00
+    function getScheduleConfig() {
+      const dow = getDayOfWeek();
+      if (dow === 5) {
+        return { startHour: 12, endHour: 4, label: "ПТ: 12:00–04:00" };
+      }
+      if (dow === 6) {
+        return { startHour: 15, endHour: 4, label: "СБ: 15:00–04:00" };
+      }
+      if (dow === 0) {
+        return { startHour: 15, endHour: 2, label: "ВС: 15:00–02:00" };
+      }
+      return { startHour: 12, endHour: 2, label: "ПН–ЧТ: 12:00–02:00" };
     }
 
     function populateTimeSlots() {
       const select = document.getElementById("timeInput");
       const prevValue = select.value;
-      const weekend = isWeekendFridayOrSaturday();
-      const endHour = weekend ? 4 : 2;
+      const { startHour, endHour } = getScheduleConfig();
 
       const slots = [];
-      for (let h = 12; h <= 23; h++) {
+      for (let h = startHour; h <= 23; h++) {
         slots.push(`${String(h).padStart(2, "0")}:00`);
         slots.push(`${String(h).padStart(2, "0")}:30`);
       }
@@ -973,27 +998,40 @@
     }
 
     function recalc() {
-      const weekend = isWeekendFridayOrSaturday();
+      const schedule = getScheduleConfig();
+      const satOrSun = isSaturdayOrSunday();
+      const friOrSat = isFridayOrSaturday();
       const after17 = isAfter17();
       const isPs = state.zone === "Стол с PS";
 
       const businessRow = document.getElementById("businessRow");
+      const hookahRow = document.getElementById("hookahRow");
       const comboRow = document.getElementById("comboRow");
+      const comboDescEl = document.getElementById("comboDescEl");
 
-      if (after17) {
-        businessRow.classList.add("hidden");
-        comboRow.classList.remove("hidden");
-        if (state.counts.business > 0) {
-          state.counts.business = 0;
-          document.getElementById("count-business").textContent = "0";
-        }
-      } else {
-        businessRow.classList.remove("hidden");
-        comboRow.classList.add("hidden");
-        if (state.counts.combo2 > 0) {
-          state.counts.combo2 = 0;
-          document.getElementById("count-combo2").textContent = "0";
-        }
+      // Бизнес-перекур (1290 ₽): только ПН–ПТ до 17:00
+      const canShowBusiness = !satOrSun && !after17;
+      businessRow.classList.toggle("hidden", !canShowBusiness);
+      if (!canShowBusiness && state.counts.business > 0) {
+        state.counts.business = 0;
+        document.getElementById("count-business").textContent = "0";
+      }
+
+      // Классический кальян (1590 ₽): в ПН–ПТ скрыт до 17:00 (чтобы брали бизнес-перекур), доступен после 17:00 и в СБ–ВС с открытия
+      const canShowHookah = satOrSun || after17;
+      hookahRow.classList.toggle("hidden", !canShowHookah);
+      if (!canShowHookah && state.counts.hookah > 0) {
+        state.counts.hookah = 0;
+        document.getElementById("count-hookah").textContent = "0";
+      }
+
+      // Комбо 2 кальяна (2790 ₽): в СБ–ВС доступно с открытия, в ПН–ПТ — после 17:00
+      const canShowCombo = satOrSun || after17;
+      comboRow.classList.toggle("hidden", !canShowCombo);
+      comboDescEl.textContent = satOrSun ? "Доступно с открытия заведения" : "Доступно после 17:00";
+      if (!canShowCombo && state.counts.combo2 > 0) {
+        state.counts.combo2 = 0;
+        document.getElementById("count-combo2").textContent = "0";
       }
 
       const itemsSubtotal = computeSubtotal();
@@ -1004,9 +1042,9 @@
           getSelectedValues("[data-fruit]").length > 0 ||
           getSelectedValues("[data-bowl]").length > 0);
 
-      const psMinApplies = !state.onlyBooking && isPs && weekend && after17;
+      const psMinApplies = !state.onlyBooking && isPs && friOrSat && after17;
       let total = state.onlyBooking ? 0 : itemsSubtotal;
-      let badgeText = weekend ? "ПТ–СБ: до 04:00" : "ПН–ЧТ: до 02:00";
+      let badgeText = schedule.label;
       let badgeClass = "badge";
 
       if (state.onlyBooking) {
@@ -1025,7 +1063,7 @@
           badgeText = "Минимум 2 500 ₽ выполнен";
           badgeClass = "badge ok";
         }
-      } else if (isPs && weekend && !after17) {
+      } else if (isPs && friOrSat && !after17) {
         badgeText = "PS до 17:00: без депозита";
         badgeClass = "badge ok";
       }
@@ -1037,7 +1075,7 @@
           ? `Позиций на ${itemsSubtotal.toLocaleString("ru-RU")} ₽`
           : "Выберите позиции";
       document.getElementById("zoneShortEl").textContent = state.zone;
-      document.getElementById("scheduleHintEl").textContent = weekend ? "ПТ–СБ: до 04:00" : "ПН–ЧТ: до 02:00";
+      document.getElementById("scheduleHintEl").textContent = schedule.label;
 
       const badgeEl = document.getElementById("ruleBadgeEl");
       badgeEl.textContent = badgeText;
@@ -1080,12 +1118,12 @@
       const nameVal = document.getElementById("guestNameInput").value.trim();
       const phoneDigits = document.getElementById("guestPhoneInput").value.trim();
 
-      const weekend = isWeekendFridayOrSaturday();
+      const friOrSat = isFridayOrSaturday();
       const after17 = isAfter17();
       const itemsSubtotal = computeSubtotal();
 
       let total = state.onlyBooking ? 0 : itemsSubtotal;
-      if (!state.onlyBooking && state.zone === "Стол с PS" && weekend && after17 && itemsSubtotal < PRICES.psMinOrder) {
+      if (!state.onlyBooking && state.zone === "Стол с PS" && friOrSat && after17 && itemsSubtotal < PRICES.psMinOrder) {
         total = PRICES.psMinOrder;
       }
 
@@ -1110,14 +1148,14 @@
         businessTea = document.getElementById("businessTeaFlavor").value;
 
         lines.push(`🔥 Крепость: ${state.strength}`);
+        if (state.counts.business) {
+          lines.push(`• Бизнес-перекур (кальян + ${businessTea}, 600 мл) × ${state.counts.business}`);
+        }
         if (state.counts.hookah) {
           const hVol = document.getElementById("hookahTeaVolume").value;
           const hTea = document.getElementById("hookahTeaFlavor").value;
           const teaSuffix = hVol !== "none" ? ` + чай ${hTea} (${hVol} мл)` : "";
           lines.push(`• Кальян (${state.strength})${teaSuffix} × ${state.counts.hookah}`);
-        }
-        if (state.counts.business) {
-          lines.push(`• Бизнес-перекур (кальян + ${businessTea}, 600 мл) × ${state.counts.business}`);
         }
         if (state.counts.combo2) {
           lines.push(`• Комбо 2 кальяна × ${state.counts.combo2}`);
