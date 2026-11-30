@@ -630,7 +630,13 @@
 
           <div style="margin-bottom: 10px;">
             <label for="flavorInput">Пожелания по вкусам / табакам</label>
-            <input type="text" id="flavorInput" placeholder="Например: ягодный микс, мята, цитрус" oninput="recalc()" />
+            <input
+              type="text"
+              id="flavorInput"
+              enterkeyhint="done"
+              placeholder="Например: ягодный микс, мята, цитрус"
+              oninput="recalc()"
+            />
           </div>
 
           <div class="row-2">
@@ -652,7 +658,13 @@
 
         <div style="margin-bottom: 10px;">
           <label for="guestNameInput">Ваше имя</label>
-          <input type="text" id="guestNameInput" placeholder="Например: Алексей" oninput="recalc()" />
+          <input
+            type="text"
+            id="guestNameInput"
+            enterkeyhint="done"
+            placeholder="Например: Алексей"
+            oninput="recalc()"
+          />
         </div>
 
         <div>
@@ -663,6 +675,7 @@
               type="text"
               id="guestPhoneInput"
               inputmode="tel"
+              enterkeyhint="done"
               placeholder="999 123-45-67"
               oninput="formatPhone(this)"
             />
@@ -756,6 +769,16 @@
       tg.expand();
     }
 
+    // Закрытие клавиатуры на iOS/Android при тапе в любое пустое место вне поля ввода
+    document.addEventListener("pointerdown", (e) => {
+      const active = document.activeElement;
+      if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+      const tappedField = e.target.closest("input, textarea, select");
+      if (!tappedField) {
+        active.blur();
+      }
+    });
+
     const PRICES = {
       hookah: 1590,
       strongHookah: 2080,
@@ -826,7 +849,6 @@
       }
     }
 
-    // 0 = ВС, 1 = ПН, 2 = ВТ, 3 = СР, 4 = ЧТ, 5 = ПТ, 6 = СБ
     function getDayOfWeek() {
       const val = document.getElementById("dateInput").value;
       if (!val) return 1;
@@ -844,7 +866,6 @@
       return dow === 5 || dow === 6;
     }
 
-    // ПН–ЧТ: 12:00–02:00; ПТ: 12:00–04:00; СБ: 15:00–04:00; ВС: 15:00–02:00
     function getScheduleConfig() {
       const dow = getDayOfWeek();
       if (dow === 5) {
@@ -946,6 +967,9 @@
     }
 
     function openModal(id) {
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        document.activeElement.blur();
+      }
       document.getElementById(id).classList.add("open");
     }
 
@@ -1009,7 +1033,6 @@
       const comboRow = document.getElementById("comboRow");
       const comboDescEl = document.getElementById("comboDescEl");
 
-      // Бизнес-перекур (1290 ₽): только ПН–ПТ до 17:00
       const canShowBusiness = !satOrSun && !after17;
       businessRow.classList.toggle("hidden", !canShowBusiness);
       if (!canShowBusiness && state.counts.business > 0) {
@@ -1017,7 +1040,6 @@
         document.getElementById("count-business").textContent = "0";
       }
 
-      // Классический кальян (1590 ₽): в ПН–ПТ скрыт до 17:00 (чтобы брали бизнес-перекур), доступен после 17:00 и в СБ–ВС с открытия
       const canShowHookah = satOrSun || after17;
       hookahRow.classList.toggle("hidden", !canShowHookah);
       if (!canShowHookah && state.counts.hookah > 0) {
@@ -1025,7 +1047,6 @@
         document.getElementById("count-hookah").textContent = "0";
       }
 
-      // Комбо 2 кальяна (2790 ₽): в СБ–ВС доступно с открытия, в ПН–ПТ — после 17:00
       const canShowCombo = satOrSun || after17;
       comboRow.classList.toggle("hidden", !canShowCombo);
       comboDescEl.textContent = satOrSun ? "Доступно с открытия заведения" : "Доступно после 17:00";
@@ -1112,6 +1133,10 @@
     }
 
     async function submitBooking() {
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        document.activeElement.blur();
+      }
+
       const btn = document.getElementById("submitBtn");
       const dateVal = document.getElementById("dateInput").value;
       const timeVal = document.getElementById("timeInput").value;
