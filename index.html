@@ -7,16 +7,16 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-base: #0c0c0e;
-      --bg-surface: #141418;
-      --bg-card: #1b1b20;
-      --bg-card-soft: #24242b;
-      --accent: #f5b700;
-      --accent-2: #ffd43b;
-      --accent-glow: rgba(245, 183, 0, 0.25);
-      --text-main: #f7f6f2;
-      --text-muted: #aba89f;
-      --border: rgba(255, 212, 59, 0.14);
+      --bg-base: #0b0b0d;
+      --bg-surface: #131317;
+      --bg-card: #19191e;
+      --bg-card-soft: #222229;
+      --accent: #c98a00;
+      --accent-2: #e6a817;
+      --accent-glow: rgba(201, 138, 0, 0.22);
+      --text-main: #f5f4f0;
+      --text-muted: #a3a098;
+      --border: rgba(230, 168, 23, 0.14);
       --success: #28c780;
     }
 
@@ -30,7 +30,7 @@
       padding: 0 0 96px 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 50% -12%, rgba(245, 183, 0, 0.18), transparent 55%),
+        radial-gradient(circle at 50% -12%, rgba(201, 138, 0, 0.16), transparent 55%),
         var(--bg-base);
       color: var(--text-main);
       min-height: 100vh;
@@ -91,8 +91,8 @@
     }
 
     .summary-box {
-      background: linear-gradient(180deg, rgba(245, 183, 0, 0.13), rgba(27, 27, 32, 0.96));
-      border: 1px solid rgba(245, 183, 0, 0.35);
+      background: linear-gradient(180deg, rgba(201, 138, 0, 0.12), rgba(25, 25, 30, 0.96));
+      border: 1px solid rgba(230, 168, 23, 0.3);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 14px;
@@ -106,7 +106,7 @@
     }
 
     .stat-card {
-      background: rgba(12, 12, 14, 0.72);
+      background: rgba(11, 11, 13, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -158,7 +158,7 @@
     }
 
     .badge.warn {
-      border-color: rgba(245, 183, 0, 0.55);
+      border-color: rgba(230, 168, 23, 0.5);
       color: var(--accent-2);
     }
 
@@ -278,7 +278,7 @@
     }
 
     .chip.active {
-      background: rgba(245, 183, 0, 0.18);
+      background: rgba(201, 138, 0, 0.16);
       border-color: var(--accent);
       color: var(--accent-2);
     }
@@ -317,7 +317,7 @@
     }
 
     .stepper {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
@@ -325,22 +325,28 @@
     }
 
     .step-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-card-soft);
       color: var(--accent-2);
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
+      line-height: 1;
       cursor: pointer;
     }
 
     .step-val {
-      min-width: 20px;
+      min-width: 22px;
       text-align: center;
       font-weight: 800;
       font-size: 14px;
+      line-height: 1;
     }
 
     .phone-wrap {
@@ -357,7 +363,7 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--accent-2);
-      background: rgba(245, 183, 0, 0.08);
+      background: rgba(201, 138, 0, 0.08);
       border-right: 1px solid var(--border);
       user-select: none;
     }
@@ -396,7 +402,7 @@
       right: 0;
       bottom: 0;
       padding: 10px 14px 14px;
-      background: linear-gradient(180deg, rgba(12, 12, 14, 0.1), rgba(12, 12, 14, 0.96) 28%);
+      background: linear-gradient(180deg, rgba(11, 11, 13, 0.1), rgba(11, 11, 13, 0.96) 28%);
       backdrop-filter: blur(10px);
       z-index: 20;
     }
@@ -536,14 +542,14 @@
         </div>
       </div>
 
-      <!-- БЛОК ПРЕДЗАКАЗА (скрывается при включённой галочке «Только бронь») -->
+      <!-- БЛОК ПРЕДЗАКАЗА -->
       <div id="preorderSection">
         <div class="card">
           <div class="card-head">
             <span class="card-title">Предзаказ: кальян и чай</span>
           </div>
 
-          <!-- Классический кальян (1590 ₽) + опциональный чай 600/1200 мл -->
+          <!-- Классический кальян (1590 ₽) + выбор чая 600 / 1200 мл -->
           <div class="item-row">
             <div style="flex: 1;">
               <div class="item-name">Кальян классический</div>
@@ -602,33 +608,6 @@
               <button type="button" class="step-btn" onclick="changeCount('combo2', 1)">+</button>
             </div>
           </div>
-
-          <!-- Отдельный выбор чая в предзаказ (600 / 1200 мл) -->
-          <div class="item-row">
-            <div style="flex: 1;">
-              <div class="item-name">Чай в предзаказ</div>
-              <div class="item-desc">Выберите чай и объём (600 мл или 1200 мл)</div>
-              <div class="item-price" id="teaUnitPriceEl">350 ₽</div>
-              <div class="row-2" style="margin-top: 8px;">
-                <div>
-                  <label for="teaVolumeSelect">Объём</label>
-                  <select id="teaVolumeSelect" onchange="recalc()">
-                    <option value="600">600 мл</option>
-                    <option value="1200">1200 мл</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="teaFlavorSelect">Вид чая</label>
-                  <select id="teaFlavorSelect" class="tea-flavor-select" onchange="recalc()"></select>
-                </div>
-              </div>
-            </div>
-            <div class="stepper">
-              <button type="button" class="step-btn" onclick="changeCount('tea', -1)">−</button>
-              <span class="step-val" id="count-tea">0</span>
-              <button type="button" class="step-btn" onclick="changeCount('tea', 1)">+</button>
-            </div>
-          </div>
         </div>
 
         <!-- Параметры кальяна и доп. опции -->
@@ -641,11 +620,11 @@
           <div class="chips" style="margin-bottom: 10px;">
             <button type="button" class="chip active" data-strength="Лёгкий" onclick="selectStrength(this)">Лёгкий</button>
             <button type="button" class="chip" data-strength="Средний" onclick="selectStrength(this)">Средний</button>
-            <button type="button" class="chip" data-strength="Крепкий" onclick="selectStrength(this)">Крепкий (2 080 ₽)</button>
+            <button type="button" class="chip" data-strength="Крепкий" onclick="selectStrength(this)">Крепкий</button>
           </div>
 
           <div class="note-box hidden" id="strongTobaccosBox" style="margin-bottom: 10px;">
-            <strong>Крепкие табаки (2 080 ₽):</strong> Трофимов, Бонч, Jent cigar, Tangiers.
+            <strong>Крепкие табаки:</strong> Трофимов, Бонч, Jent cigar, Tangiers.
           </div>
 
           <div style="margin-bottom: 10px;">
@@ -712,10 +691,10 @@
 
         <div class="menu-cat-title">Чайная карта (600 мл / 1200 мл; 600 мл — только для бизнес-перекура)</div>
         <div class="item-desc">
-          • Чёрный чай: Ассам (350 / 550 ₽), Чабрец (380 / 570 ₽), Бергамот (400 / 590 ₽)[span_3](start_span)[span_3](end_span)<br />
-          • Зелёный чай: Сенча (350 / 550 ₽), Жасмин (420 / 610 ₽)[span_4](start_span)[span_4](end_span)<br />
-          • Фруктовый чай (450 / 670 ₽): Чёрный с персиком, Императорский, Сладкий цитрус, Апельсиновое печенье, 1001 ночь, Совершенство с кусочками ягод, Индийское лето, Спелый барбарис, Чёрный чай с малиной и мятой[span_5](start_span)[span_5](end_span)[span_6](start_span)[span_6](end_span)<br />
-          • Травяной чай: Ройбуш Апельсин и мёд (380 / 560 ₽), Турецкое яблоко (450 / 660 ₽), Японская липа (380 / 600 ₽), Матэ (380 / 600 ₽), Иван чай (380 / 600 ₽), Весёлый фрукт (430 / 650 ₽)[span_7](start_span)[span_7](end_span)
+          • Чёрный чай: Ассам, Чабрец, Бергамот<br />
+          • Зелёный чай: Сенча, Жасмин<br />
+          • Фруктовый чай: Чёрный с персиком, Императорский, Сладкий цитрус, Апельсиновое печенье, 1001 ночь, Совершенство с кусочками ягод, Индийское лето, Спелый барбарис, Чёрный чай с малиной и мятой<br />
+          • Травяной чай: Ройбуш Апельсин и мёд, Турецкое яблоко, Японская липа, Матэ, Иван чай, Весёлый фрукт
         </div>
 
         <div class="menu-cat-title">Напитки</div>
@@ -784,7 +763,6 @@
       psMinOrder: 2500
     };
 
-    // Разрешённые чаи (без авторских и китайских: Улун, Красный чай, Пуэр)[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span)
     const ALLOWED_TEAS = [
       { name: "Ассам", p600: 350, p1200: 550 },
       { name: "Чабрец", p600: 380, p1200: 570 },
@@ -815,8 +793,7 @@
       counts: {
         hookah: 0,
         business: 0,
-        combo2: 0,
-        tea: 0
+        combo2: 0
       }
     };
 
@@ -853,7 +830,7 @@
       if (!val) return false;
       const [y, m, d] = val.split("-").map(Number);
       const day = new Date(y, m - 1, d).getDay();
-      return day === 5 || day === 6; // 5 = ПТ, 6 = СБ
+      return day === 5 || day === 6;
     }
 
     function populateTimeSlots() {
@@ -987,17 +964,11 @@
           ? state.counts.hookah * getTeaPrice(hookahTeaName, hookahTeaVol)
           : 0;
 
-      const teaVol = document.getElementById("teaVolumeSelect").value;
-      const teaName = document.getElementById("teaFlavorSelect").value;
-      const teaUnitPrice = getTeaPrice(teaName, teaVol);
-      document.getElementById("teaUnitPriceEl").textContent = `${teaUnitPrice.toLocaleString("ru-RU")} ₽`;
-
       return (
         state.counts.hookah * unitHookahPrice +
         hookahTeaAddon +
         state.counts.business * PRICES.business +
-        state.counts.combo2 * PRICES.combo2 +
-        state.counts.tea * teaUnitPrice
+        state.counts.combo2 * PRICES.combo2
       );
     }
 
@@ -1077,7 +1048,7 @@
       state.zone = "1 этаж";
       state.strength = "Лёгкий";
       state.onlyBooking = false;
-      state.counts = { hookah: 0, business: 0, combo2: 0, tea: 0 };
+      state.counts = { hookah: 0, business: 0, combo2: 0 };
 
       document.getElementById("onlyBookingCheckbox").checked = false;
       document.getElementById("preorderSection").classList.remove("hidden");
@@ -1092,11 +1063,10 @@
         c.classList.remove("active");
       });
 
-      ["hookah", "business", "combo2", "tea"].forEach((k) => {
+      ["hookah", "business", "combo2"].forEach((k) => {
         document.getElementById(`count-${k}`).textContent = "0";
       });
       document.getElementById("hookahTeaVolume").value = "none";
-      document.getElementById("teaVolumeSelect").value = "600";
       document.getElementById("flavorInput").value = "";
       document.getElementById("strongTobaccosBox").classList.add("hidden");
       updateAddonBadges();
@@ -1151,11 +1121,6 @@
         }
         if (state.counts.combo2) {
           lines.push(`• Комбо 2 кальяна × ${state.counts.combo2}`);
-        }
-        if (state.counts.tea) {
-          const tVol = document.getElementById("teaVolumeSelect").value;
-          const tName = document.getElementById("teaFlavorSelect").value;
-          lines.push(`• Чай ${tName} (${tVol} мл) × ${state.counts.tea}`);
         }
         if (flavorVal) lines.push(`💨 Вкусы/табаки: ${flavorVal}`);
         if (fruits.length) lines.push(`🍊 Фруктовая чаша: ${fruits.join(", ")}`);
