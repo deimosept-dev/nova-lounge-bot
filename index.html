@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOVA LOUNGE — Бронь и предзаказ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-base: #0a0a0c;
+      --bg-card: rgba(22, 22, 26, 0.92);
+      --bg-input: #111115;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(250, 204, 21, 0.55);
+      --yellow: #facc15;
+      --yellow-bright: #fde047;
+      --yellow-dim: rgba(250, 204, 21, 0.14);
+      --yellow-glow: 0 0 24px rgba(250, 204, 21, 0.22);
+      --text-main: #f4f4f6;
+      --text-muted: #9ca3af;
+      --text-dark: #09090b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(250, 204, 21, 0.11), transparent 42%),
+        radial-gradient(circle at 10% 35%, rgba(250, 204, 21, 0.05), transparent 45%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(0, 0, 0, 0.36) 0px,
+          rgba(0, 0, 0, 0.36) 2px,
+          transparent 2px,
+          transparent 6px
+        );
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 14px 124px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(145deg, rgba(28, 28, 33, 0.94), rgba(14, 14, 17, 0.97));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-title span {
+      color: var(--yellow);
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--yellow-dim);
+      border: 1px solid var(--border-accent);
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 8px var(--yellow);
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--yellow);
+    }
+
+    .section-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .segmented-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tabs-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.22), rgba(250, 204, 21, 0.08));
+      border-color: var(--yellow);
+      color: var(--yellow-bright);
+      box-shadow: var(--yellow-glow);
+    }
+
+    .pill-btn.active small {
+      color: #fef08a;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      color-scheme: dark;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 66px;
+    }
+
+    .deposit-banner {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid var(--border-accent);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: #fef08a;
+    }
+
+    .deposit-banner.neutral {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .counter-info strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .counter-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1a1a20;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: #26262e;
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn.plus {
+      background: var(--yellow);
+      color: var(--text-dark);
+    }
+
+    .step-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .subcat-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
+    .subcat-title:first-child {
+      margin-top: 0;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .menu-item.selected {
+      border-color: var(--border-accent);
+      background: rgba(250, 204, 21, 0.06);
+    }
+
+    .menu-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .menu-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .menu-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .menu-price {
+      font-size: 12px;
+      color: var(--yellow);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(12, 12, 15, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .bottom-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-block small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .total-sum {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--yellow);
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, var(--yellow-bright), var(--yellow));
+      color: var(--text-dark);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.3);
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #141418;
+      border: 1px solid var(--border-accent);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--yellow);
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-main);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .summary-pre {
+      background: #0b0b0e;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13px;
+      color: #e5e7eb;
+      white-space: pre-wrap;
+      max-height: 46vh;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: #222228;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-top">
+        <div class="brand-title">NOVA <span>LOUNGE</span></div>
+        <div class="badge-live"><span class="badge-dot"></span> До 02:00</div>
+      </div>
+      <div class="header-sub">Бронь стола (1 этаж / 2 этаж / Стол с PS) и полный предзаказ по меню</div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">1. Дата, время и гости</div>
+        <button type="button" class="reset-link" id="reset-btn">Сбросить</button>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="visit-date">Дата визита</label>
+          <input type="date" id="visit-date" />
+        </div>
+        <div>
+          <label class="field-label" for="visit-time">Время прихода</label>
+          <select id="visit-time">
+            <option value="12:00">12:00</option>
+            <option value="13:00">13:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+            <option value="16:00">16:00</option>
+            <option value="17:00">17:00</option>
+            <option value="18:00">18:00</option>
+            <option value="19:00" selected>19:00</option>
+            <option value="20:00">20:00</option>
+            <option value="21:00">21:00</option>
+            <option value="22:00">22:00</option>
+            <option value="23:00">23:00</option>
+            <option value="00:00">00:00</option>
+            <option value="01:00">01:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="counter-box" style="margin-bottom:0;">
+        <div class="counter-info">
+          <strong>Количество гостей</strong>
+          <span>Подберём посадку в выбранной зоне</span>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="guests-minus">−</button>
+          <span class="step-val" id="guests-val">2</span>
+          <button type="button" class="step-btn plus" id="guests-plus">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">2. Выбор зоны посадки</div>
+        <span class="section-hint">Без депозита, кроме PS в Пт–Сб</span>
+      </div>
+
+      <div class="segmented-3" id="zone-selector">
+        <button type="button" class="pill-btn active" data-zone="1 этаж">
+          1 этаж
+          <small>стол</small>
+        </button>
+        <button type="button" class="pill-btn" data-zone="2 этаж">
+          2 этаж
+          <small>стол</small>
+        </button>
+        <button type="button" class="pill-btn" data-zone="Стол с PS">
+          Стол с PS
+          <small>депозит Пт–Сб</small>
+        </button>
+      </div>
+
+      <div class="deposit-banner neutral" id="deposit-banner">
+        <div id="deposit-icon">ℹ️</div>
+        <div id="deposit-text">Депозит отсутствует. Оплата в заведении с администратором.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">3. Кальян</div>
+        <span class="section-hint">Кальянная карта Nova Lounge</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="hookah-format">Формат кальяна</label>
+        <select id="hookah-format">
+          <option value="standard">Кальян (45–60 мин.) — 1 590 ₽</option>
+          <option value="business">Бизнес-перекур: кальян + чай (будни до 17:00) — 1 290 ₽</option>
+          <option value="combo2">Комбо — 2 кальяна одновременно — 2 790 ₽</option>
+          <option value="bowl">Замена чаши — 1 390 ₽</option>
+          <option value="none">Без кальяна</option>
+        </select>
+      </div>
+
+      <div class="counter-box">
+        <div class="counter-info">
+          <strong>Количество</strong>
+          <span>Выбранный формат</span>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="qty-minus">−</button>
+          <span class="step-val" id="qty-val">1</span>
+          <button type="button" class="step-btn plus" id="qty-plus">+</button>
+        </div>
+      </div>
+
+      <div id="hookah-options">
+        <div class="field-group">
+          <label class="field-label">Крепость кальяна</label>
+          <div class="segmented-3" id="strength-selector">
+            <button type="button" class="pill-btn" data-strength="Лёгкий">Лёгкий</button>
+            <button type="button" class="pill-btn active" data-strength="Средний">Средний</button>
+            <button type="button" class="pill-btn" data-strength="Крепкий">Крепкий</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="tobacco-brand">Бренд табака</label>
+          <input type="text" id="tobacco-brand" placeholder="Starline, Darkside, MustHave, BlackBurn, Tangiers..." />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="flavor-notes">Предпочтения по вкусам</label>
+          <textarea id="flavor-notes" placeholder="Напишите желаемые вкусы: ягоды, цитрус, свежесть, десерт..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">4. Меню заведения</div>
+        <span class="section-hint" id="selected-items-count">Ничего не выбрано</span>
+      </div>
+
+      <div class="tabs-4" id="menu-tabs">
+        <button type="button" class="pill-btn active" data-tab="hookah_addons">Допы</button>
+        <button type="button" class="pill-btn" data-tab="tea">Чай</button>
+        <button type="button" class="pill-btn" data-tab="drinks">Напитки</button>
+        <button type="button" class="pill-btn" data-tab="food">Еда/Десерт</button>
+      </div>
+
+      <div id="menu-container"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">5. Контакты гостя</div>
+        <span class="section-hint">Оплата на месте</span>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="guest-name">Имя</label>
+        <input type="text" id="guest-name" placeholder="Ваше имя" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="guest-phone">Телефон</label>
+        <input type="tel" id="guest-phone" placeholder="+7 (___) ___-__-__" />
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="total-block">
+        <small id="total-caption">Ориентир по предзаказу</small>
+        <div class="total-sum" id="total-sum">1 590 ₽</div>
+      </div>
+      <button type="button" class="cta-btn" id="open-summary-btn">Оформить бронь</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="summary-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">Заявка в NOVA LOUNGE</div>
+        <button type="button" class="close-x" id="close-modal-btn">✕</button>
+      </div>
+      <div class="summary-pre" id="summary-text"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="copy-btn">Скопировать</button>
+        <button type="button" class="cta-btn" id="send-bot-btn">Отправить в бот</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const HOOKAH_FORMATS = {
+      standard: { label: "Кальян (45–60 мин.)", price: 1590 },
+      business: { label: "Бизнес-перекур: кальян + чай (будни до 17:00)", price: 1290 },
+      combo2: { label: "Комбо — 2 кальяна одновременно", price: 2790 },
+      bowl: { label: "Замена чаши", price: 1390 },
+      none: { label: "Без кальяна", price: 0 }
+    };
+
+    const MENU_CATALOG = {
+      hookah_addons: [
+        { sub: "Премиальный табак", id: "prem_trof", name: "Trofimoff's", desc: "Премиальная линейка", price: 490 },
+        { sub: "Премиальный табак", id: "prem_bonche", name: "BONCHE", desc: "Премиальная линейка", price: 490 },
+        { sub: "Премиальный табак", id: "prem_tangiers", name: "Tangiers", desc: "Премиальная линейка", price: 490 },
+        { sub: "Фруктовая чаша (60–90 мин.)", id: "fr_grapefruit", name: "Грейпфрут", desc: "Фруктовая чаша", price: 590 },
+        { sub: "Фруктовая чаша (60–90 мин.)", id: "fr_pomegranate", name: "Гранат", desc: "Фруктовая чаша", price: 790 },
+        { sub: "Фруктовая чаша (60–90 мин.)", id: "fr_pineapple", name: "Ананас", desc: "Фруктовая чаша", price: 990 },
+        { sub: "Фруктовая чаша (60–90 мин.)", id: "fr_double_pine", name: "Двойной ананас", desc: "Фруктовая чаша", price: 1290 },
+        { sub: "Добавки в колбу", id: "fl_milk", name: "Молоко в колбу", desc: "Добавка", price: 200 },
+        { sub: "Добавки в колбу", id: "fl_ice", name: "Лёд в колбу", desc: "Добавка", price: 50 }
+      ],
+      tea: [
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_imp_06", name: "Императорский (0.6 л)", desc: "Чёрный чай с папайей, изюмом, смородиной", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_imp_12", name: "Императорский (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_citrus_06", name: "Сладкий цитрус (0.6 л)", desc: "Цейлонский чай с цедрой лимона и апельсина", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_citrus_12", name: "Сладкий цитрус (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_cookie_06", name: "Апельсиновое печенье (0.6 л)", desc: "Чёрный чай с апельсином, яблоком и корицей", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_cookie_12", name: "Апельсиновое печенье (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_1001_06", name: "1001 ночь (0.6 л)", desc: "Микс зелёного и чёрного чая с ананасом и розой", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_1001_12", name: "1001 ночь (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_berry_06", name: "Совершенство с кусочками ягод (0.6 л)", desc: "Сенча с малиной, клубникой и ананасом", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_berry_12", name: "Совершенство с кусочками ягод (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_india_06", name: "Индийское лето (0.6 л)", desc: "Сенча с каркаде, папайей и брусникой", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_india_12", name: "Индийское лето (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_barb_06", name: "Спелый барбарис (0.6 л)", desc: "Чёрный чай с барбарисом, клюквой и смородиной", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_barb_12", name: "Спелый барбарис (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_rasp_06", name: "Чёрный чай с малиной и мятой (0.6 л)", desc: "Сочная малина и освежающая мята", price: 450 },
+        { sub: "Чайная карта (0.6 л / 1.2 л)", id: "tea_rasp_12", name: "Чёрный чай с малиной и мятой (1.2 л)", desc: "Большой чайник", price: 670 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_roib_06", name: "Ройбуш Апельсин и мёд (0.6 л)", desc: "0.6 л", price: 380 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_roib_12", name: "Ройбуш Апельсин и мёд (1.2 л)", desc: "1.2 л", price: 560 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_apple_06", name: "Турецкое яблоко (0.6 л)", desc: "0.6 л", price: 450 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_apple_12", name: "Турецкое яблоко (1.2 л)", desc: "1.2 л", price: 660 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_lipa_06", name: "Японская липа (0.6 л)", desc: "0.6 л", price: 380 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_lipa_12", name: "Японская липа (1.2 л)", desc: "1.2 л", price: 600 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_mate_06", name: "Матэ (0.6 л)", desc: "0.6 л", price: 380 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_mate_12", name: "Матэ (1.2 л)", desc: "1.2 л", price: 600 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_ivan_06", name: "Иван чай (0.6 л)", desc: "0.6 л", price: 380 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_ivan_12", name: "Иван чай (1.2 л)", desc: "1.2 л", price: 600 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_fruit_06", name: "Весёлый фрукт (0.6 л)", desc: "0.6 л", price: 430 },
+        { sub: "Травяной чай (0.6 л / 1.2 л)", id: "herb_fruit_12", name: "Весёлый фрукт (1.2 л)", desc: "1.2 л", price: 650 },
+        { sub: "Чайная церемония (Улун / Красный / Пуэр)", id: "cer_milk", name: "Улун Молочный", desc: "Подача с чайной церемонией", price: 600 },
+        { sub: "Чайная церемония (Улун / Красный / Пуэр)", id: "cer_tgy", name: "Улун Те Гуань Инь", desc: "Подача с чайной церемонией", price: 600 },
+        { sub: "Чайная церемония (Улун / Красный / Пуэр)", id: "cer_dhp", name: "Улун Да Хун Пао", desc: "Подача с чайной церемонией", price: 650 },
+        { sub: "Чайная церемония (Улун / Красный / Пуэр)", id: "cer_red", name: "Красный чай Ли Чжи Хун Ча", desc: "Подача с чайной церемонией", price: 500 },
+        { sub: "Чайная церемония (Улун / Красный / Пуэр)", id: "cer_shu", name: "Шу пуэр", desc: "Подача с чайной церемонией", price: 700 },
+        { sub: "Чайная церемония (Улун / Красный / Пуэр)", id: "cer_heads", name: "Пуэр «Старые чайные головы»", desc: "Подача с чайной церемонией", price: 890 },
+        { sub: "Добавки к чаю", id: "tadd_mint", name: "Мята", desc: "Сушёные листья", price: 120 },
+        { sub: "Добавки к чаю", id: "tadd_lemon", name: "Лимон (70 г)", desc: "Свежие дольки", price: 120 },
+        { sub: "Добавки к чаю", id: "tadd_ginger", name: "Имбирь (50 г)", desc: "Добавка", price: 120 },
+        { sub: "Добавки к чаю", id: "tadd_honey", name: "Мёд (70 г)", desc: "Добавка", price: 120 },
+        { sub: "Добавки к чаю", id: "tadd_syrup", name: "Сироп (40 мл)", desc: "Клубника / маракуйя / грейпфрут / малина / персик", price: 50 }
+      ],
+      drinks: [
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_pm_glass", name: "Персик-Маракуйя (стакан)", desc: "Стакан", price: 300 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_pm_jug", name: "Персик-Маракуйя (графин)", desc: "Графин", price: 550 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_gmb_glass", name: "Грейпфрут-Малина-Бузина (стакан)", desc: "Стакан", price: 300 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_gmb_jug", name: "Грейпфрут-Малина-Бузина (графин)", desc: "Графин", price: 550 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_mp_glass", name: "Малина-Персик (стакан)", desc: "Стакан", price: 300 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_mp_jug", name: "Малина-Персик (графин)", desc: "Графин", price: 550 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_km_glass", name: "Клубника-Малина (стакан)", desc: "Стакан", price: 300 },
+        { sub: "Домашние лимонады (стакан / графин)", id: "lim_km_jug", name: "Клубника-Малина (графин)", desc: "Графин", price: 550 },
+        { sub: "Безалкогольные напитки", id: "dr_dcola", name: "Добрый Cola Classic / Zero (330 мл)", desc: "330 мл", price: 300 },
+        { sub: "Безалкогольные напитки", id: "dr_dfruit", name: "Добрый Манго-маракуйя / Апельсин / Лимон-лайм", desc: "330 мл", price: 300 },
+        { sub: "Безалкогольные напитки", id: "dr_rcola", name: "Rich Cola Classic / Zero (330 мл)", desc: "330 мл", price: 350 },
+        { sub: "Безалкогольные напитки", id: "dr_rtonic", name: "Rich Tonic (330 мл)", desc: "Гранат / грейпфрут / лимон биттер / мандарин", price: 350 },
+        { sub: "Безалкогольные напитки", id: "dr_volchok", name: "Лимонад Волчок (500 мл)", desc: "500 мл", price: 350 },
+        { sub: "Безалкогольные напитки", id: "dr_bonaqua", name: "Bon Aqua (330 мл)", desc: "Без газа / газированная", price: 250 },
+        { sub: "Пиво и сидр", id: "beer_kriek", name: "Kriek Василеостровское (330 мл)", desc: "Вишнёвое, 4%", price: 300 },
+        { sub: "Пиво и сидр", id: "beer_franz", name: "Franziskaner (450 мл)", desc: "Нефильтрованное пшеничное, 5%", price: 390 },
+        { sub: "Пиво и сидр", id: "beer_spaten", name: "Spaten Munchen (450 мл)", desc: "Классический лагер, 5.2%", price: 450 },
+        { sub: "Пиво и сидр", id: "beer_weizen", name: "Weizenfeld Weissbier / Non Alcoholic (450 мл)", desc: "450 мл", price: 450 },
+        { sub: "Пиво и сидр", id: "beer_konix", name: "Konix Brewery (в ассортименте, 450–500 мл)", desc: "Blanche / Pilsner / IPA / Helles / Bora Bora / Banana", price: 450 },
+        { sub: "Пиво и сидр", id: "beer_corona", name: "Corona Extra (355 мл)", desc: "Светлый лагер, 4.5%", price: 450 },
+        { sub: "Пиво и сидр", id: "beer_ipa_dark", name: "IPA тёмное (500 мл)", desc: "English IPA, 5.8%", price: 450 },
+        { sub: "Пиво и сидр", id: "cider_fern", name: "Fern Cider (500 мл)", desc: "Арбуз / Малина / Груша, 5%", price: 490 },
+        { sub: "Пиво и сидр", id: "beer_500", name: "Tsingtao / Jaws Lager / Jaws Stout (500 мл)", desc: "500 мл", price: 500 },
+        { sub: "Пиво и сидр", id: "beer_550", name: "Jaws APA / Атомная прачечная (500 мл)", desc: "500 мл", price: 550 },
+        { sub: "Пиво и сидр", id: "beer_590", name: "Klausner Helles / Weizen / Maisel's 0% (500 мл)", desc: "500 мл", price: 590 },
+        { sub: "Пиво и сидр", id: "beer_075", name: "Rouge de Lutin / Чехов / Синяя Борода (0.75 л)", desc: "Бутылка 750 мл", price: 650 }
+      ],
+      food: [
+        { sub: "Закуски", id: "sn_sandwich", name: "Сэндвич с ветчиной и сыром", desc: "На гриле, с томатами, сыром и соусом", price: 350 },
+        { sub: "Закуски", id: "sn_fries", name: "Картофель фри (150 г)", desc: "Сырный соус или кетчуп на выбор", price: 350 },
+        { sub: "Закуски", id: "sn_wedges", name: "Картофель по-деревенски (150 г)", desc: "Сырный соус или кетчуп на выбор", price: 350 },
+        { sub: "Закуски", id: "sn_chicken", name: "Вяленое мясо курицы (50 г)", desc: "С перцем и чесноком", price: 400 },
+        { sub: "Закуски", id: "sn_turkey", name: "Вяленое мясо индейки (50 г)", desc: "С чили и паприкой", price: 400 },
+        { sub: "Орехи и сухарики (100 г)", id: "nut_salt", name: "Арахис солёный (100 г)", desc: "100 г", price: 250 },
+        { sub: "Орехи и сухарики (100 г)", id: "nut_cheese", name: "Арахис в сырной корочке (100 г)", desc: "100 г", price: 300 },
+        { sub: "Орехи и сухарики (100 г)", id: "nut_bbq", name: "Арахис в корочке барбекю (100 г)", desc: "100 г", price: 300 },
+        { sub: "Орехи и сухарики (100 г)", id: "nut_pist", name: "Фисташки (100 г)", desc: "100 г", price: 450 },
+        { sub: "Орехи и сухарики (100 г)", id: "cr_bacon", name: "Сухарики с беконом (100 г)", desc: "100 г", price: 250 },
+        { sub: "Орехи и сухарики (100 г)", id: "cr_cheese", name: "Сухарики с сыром (100 г)", desc: "100 г", price: 250 },
+        { sub: "Орехи и сухарики (100 г)", id: "cr_kholod", name: "Сухарики с холодцом и хреном (100 г)", desc: "100 г", price: 250 },
+        { sub: "Орехи и сухарики (100 г)", id: "cr_thai", name: "Сухарики с тайским перцем (100 г)", desc: "100 г", price: 250 },
+        { sub: "Десерты", id: "des_choc", name: "Чизкейк Шоколадный", desc: "С глубоким шоколадным вкусом", price: 350 },
+        { sub: "Десерты", id: "des_coco", name: "Чизкейк Кокосовое наслаждение", desc: "С хрустящей кокосовой стружкой", price: 350 },
+        { sub: "Десерты", id: "des_ny", name: "Чизкейк Нью-Йорк", desc: "Классический сливочный вкус", price: 350 },
+        { sub: "Десерты", id: "des_trop", name: "Чизкейк Тропический рай", desc: "С сочными тропическими нотками", price: 350 },
+        { sub: "Десерты", id: "des_cake", name: "Шоколадный торт", desc: "Шоколадный бисквит с шоколадным кремом", price: 400 }
+      ]
+    };
+
+    const ALL_MENU_ITEMS = Object.values(MENU_CATALOG).flat();
+    const PS_WEEKEND_DEPOSIT = 2500;
+    const STORAGE_KEY = "nova_lounge_full_v3";
+
+    function getTodayISO() {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return local.toISOString().split("T")[0];
+    }
+
+    const defaultState = {
+      date: getTodayISO(),
+      time: "19:00",
+      guests: 2,
+      zone: "1 этаж",
+      format: "standard",
+      qty: 1,
+      strength: "Средний",
+      brand: "",
+      flavors: "",
+      activeTab: "hookah_addons",
+      cart: {},
+      guestName: "",
+      guestPhone: ""
+    };
+
+    let state = { ...defaultState };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {}
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !state.guestName) {
+        const u = tg.initDataUnsafe.user;
+        state.guestName = [u.first_name, u.last_name].filter(Boolean).join(" ");
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function money(n) {
+      return n.toLocaleString("ru-RU") + " ₽";
+    }
+
+    function isFriOrSat(dateStr) {
+      if (!dateStr) return false;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (!y || !m || !d) return false;
+      const day = new Date(y, m - 1, d).getDay();
+      return day === 5 || day === 6;
+    }
+
+    function getDeposit() {
+      if (state.zone === "Стол с PS" && isFriOrSat(state.date)) {
+        return {
+          amount: PS_WEEKEND_DEPOSIT,
+          active: true,
+          text: "Стол с PS в Пт/Сб: депозит 2 500 ₽ за 2 часа. Оплата в заведении с администратором."
+        };
+      }
+      if (state.zone === "Стол с PS") {
+        return {
+          amount: 0,
+          active: false,
+          text: "Стол с PS: депозит 2 500 ₽ за 2 часа действует только по пятницам и субботам. На выбранную дату депозита нет."
+        };
+      }
+      return {
+        amount: 0,
+        active: false,
+        text: `Зона «${state.zone}»: депозит отсутствует. Оплата в заведении с администратором.`
+      };
+    }
+
+    function calcTotals() {
+      const deposit = getDeposit().amount;
+      const fmt = HOOKAH_FORMATS[state.format] || HOOKAH_FORMATS.standard;
+      const hookahTotal = state.format === "none" ? 0 : fmt.price * state.qty;
+      let cartTotal = 0;
+      let cartCount = 0;
+      ALL_MENU_ITEMS.forEach(item => {
+        const q = state.cart[item.id] || 0;
+        if (q > 0) {
+          cartTotal += q * item.price;
+          cartCount += q;
+        }
+      });
+      return {
+        deposit,
+        hookahTotal,
+        cartTotal,
+        cartCount,
+        total: deposit + hookahTotal + cartTotal
+      };
+    }
+
+    function renderMenuTab() {
+      const container = document.getElementById("menu-container");
+      container.innerHTML = "";
+      const items = MENU_CATALOG[state.activeTab] || [];
+      let currentSub = "";
+      let listEl = null;
+
+      items.forEach(item => {
+        if (item.sub !== currentSub) {
+          currentSub = item.sub;
+          const h = document.createElement("div");
+          h.className = "subcat-title";
+          h.textContent = currentSub;
+          container.appendChild(h);
+          listEl = document.createElement("div");
+          listEl.className = "menu-list";
+          container.appendChild(listEl);
+        }
+
+        const q = state.cart[item.id] || 0;
+        const row = document.createElement("div");
+        row.className = "menu-item" + (q > 0 ? " selected" : "");
+        row.innerHTML = `
+          <div class="menu-meta">
+            <div class="menu-name">${item.name}</div>
+            <div class="menu-desc">${item.desc}</div>
+            <div class="menu-price">${money(item.price)}</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-act="minus">−</button>
+            <span class="step-val">${q}</span>
+            <button type="button" class="step-btn plus" data-act="plus">+</button>
+          </div>
+        `;
+        row.querySelector('[data-act="minus"]').onclick = () => {
+          if (q > 0) {
+            state.cart[item.id] = q - 1;
+            saveState();
+            renderAll();
+          }
+        };
+        row.querySelector('[data-act="plus"]').onclick = () => {
+          state.cart[item.id] = q + 1;
+          saveState();
+          renderAll();
+        };
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      document.getElementById("visit-date").value = state.date;
+      document.getElementById("visit-time").value = state.time;
+      document.getElementById("guests-val").textContent = state.guests;
+      document.getElementById("hookah-format").value = state.format;
+      document.getElementById("qty-val").textContent = state.qty;
+      document.getElementById("tobacco-brand").value = state.brand;
+      document.getElementById("flavor-notes").value = state.flavors;
+      document.getElementById("guest-name").value = state.guestName;
+      document.getElementById("guest-phone").value = state.guestPhone;
+
+      document.querySelectorAll("#zone-selector .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.zone === state.zone);
+      });
+
+      document.querySelectorAll("#strength-selector .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.strength === state.strength);
+      });
+
+      document.querySelectorAll("#menu-tabs .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+
+      const showHookahOpts = state.format !== "none" && state.qty > 0;
+      document.getElementById("hookah-options").style.display = showHookahOpts ? "block" : "none";
+
+      const dep = getDeposit();
+      const banner = document.getElementById("deposit-banner");
+      banner.className = "deposit-banner" + (dep.active ? "" : " neutral");
+      document.getElementById("deposit-icon").textContent = dep.active ? "🎮" : "ℹ️";
+      document.getElementById("deposit-text").textContent = dep.text;
+
+      renderMenuTab();
+
+      const sums = calcTotals();
+      document.getElementById("selected-items-count").textContent =
+        sums.cartCount > 0 ? `Выбрано поз.: ${sums.cartCount}` : "Ничего не выбрано";
+      document.getElementById("total-sum").textContent = money(sums.total);
+      document.getElementById("total-caption").textContent =
+        sums.deposit > 0 ? `Вкл. депозит PS ${money(sums.deposit)}` : "Ориентир по предзаказу";
+    }
+
+    function buildSummary() {
+      const fmt = HOOKAH_FORMATS[state.format] || HOOKAH_FORMATS.standard;
+      const sums = calcTotals();
+      const cartLines = ALL_MENU_ITEMS
+        .filter(i => (state.cart[i.id] || 0) > 0)
+        .map(i => `• ${i.name} × ${state.cart[i.id]} = ${money(i.price * state.cart[i.id])}`);
+
+      return [
+        "🔥 NOVA LOUNGE — БРОНЬ И ПРЕДЗАКАЗ",
+        "",
+        `📅 Дата и время: ${state.date} в ${state.time}`,
+        `👥 Гостей: ${state.guests}`,
+        `🪑 Зона: ${state.zone}`,
+        sums.deposit > 0
+          ? `🎮 Депозит (PS Пт/Сб, 2 ч): ${money(sums.deposit)}`
+          : "💳 Депозит: нет",
+        "",
+        state.format !== "none" && state.qty > 0
+          ? `💨 Кальян: ${fmt.label} × ${state.qty} = ${money(sums.hookahTotal)}\n• Крепость: ${state.strength}\n• Бренд табака: ${state.brand.trim() || "на выбор мастера"}\n• Вкусы: ${state.flavors.trim() || "на выбор мастера"}`
+          : "💨 Кальян: не выбран",
+        "",
+        cartLines.length ? "🫖 Меню и допы:\n" + cartLines.join("\n") : "🫖 Меню и допы: не выбраны",
+        "",
+        `💰 Итого ориентировочно: ${money(sums.total)}`,
+        "💵 Оплата: в заведении с администратором",
+        "",
+        `👤 Имя: ${state.guestName.trim() || "Не указано"}`,
+        `📞 Телефон: ${state.guestPhone.trim() || "Не указан"}`
+      ].join("\n");
+    }
+
+    document.getElementById("visit-date").onchange = e => { state.date = e.target.value; saveState(); renderAll(); };
+    document.getElementById("visit-time").onchange = e => { state.time = e.target.value; saveState(); };
+    document.getElementById("guests-minus").onclick = () => { if (state.guests > 1) { state.guests--; saveState(); renderAll(); } };
+    document.getElementById("guests-plus").onclick = () => { if (state.guests < 20) { state.guests++; saveState(); renderAll(); } };
+
+    document.querySelectorAll("#zone-selector .pill-btn").forEach(btn => {
+      btn.onclick = () => { state.zone = btn.dataset.zone; saveState(); renderAll(); };
+    });
+
+    document.getElementById("hookah-format").onchange = e => { state.format = e.target.value; saveState(); renderAll(); };
+    document.getElementById("qty-minus").onclick = () => { if (state.qty > 0) { state.qty--; saveState(); renderAll(); } };
+    document.getElementById("qty-plus").onclick = () => { if (state.qty < 10) { state.qty++; saveState(); renderAll(); } };
+
+    document.querySelectorAll("#strength-selector .pill-btn").forEach(btn => {
+      btn.onclick = () => { state.strength = btn.dataset.strength; saveState(); renderAll(); };
+    });
+
+    document.querySelectorAll("#menu-tabs .pill-btn").forEach(btn => {
+      btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); renderAll(); };
+    });
+
+    document.getElementById("tobacco-brand").oninput = e => { state.brand = e.target.value; saveState(); };
+    document.getElementById("flavor-notes").oninput = e => { state.flavors = e.target.value; saveState(); };
+    document.getElementById("guest-name").oninput = e => { state.guestName = e.target.value; saveState(); };
+    document.getElementById("guest-phone").oninput = e => { state.guestPhone = e.target.value; saveState(); };
+
+    document.getElementById("reset-btn").onclick = () => {
+      state = { ...defaultState, date: getTodayISO(), cart: {} };
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("open-summary-btn").onclick = () => {
+      document.getElementById("summary-text").textContent = buildSummary();
+      document.getElementById("summary-modal").classList.add("open");
+    };
+
+    document.getElementById("close-modal-btn").onclick = () => {
+      document.getElementById("summary-modal").classList.remove("open");
+    };
+
+    document.getElementById("summary-modal").onclick = e => {
+      if (e.target.id === "summary-modal") document.getElementById("summary-modal").classList.remove("open");
+    };
+
+    document.getElementById("copy-btn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(buildSummary());
+        document.getElementById("copy-btn").textContent = "Скопировано ✓";
+        setTimeout(() => { document.getElementById("copy-btn").textContent = "Скопировать"; }, 1800);
+      } catch (e) {}
+    };
+
+    document.getElementById("send-bot-btn").onclick = () => {
+      const payload = { type: "nova_lounge_booking", summary: buildSummary(), state };
+      if (tg) tg.sendData(JSON.stringify(payload));
+      else alert(payload.summary);
+    };
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
