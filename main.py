@@ -90,17 +90,19 @@ async def handle_booking(request: web.Request) -> web.Response:
         return web.json_response({"ok": False, "error": "Invalid JSON"}, status=400)
 
     summary = (data.get("summary") or "").strip()
+    booking_state = data.get("state") or {}
     user = data.get("user") or {}
 
     if not summary:
         return web.json_response({"ok": False, "error": "Empty summary"}, status=400)
 
     tg_lines = []
+    guest_id = None
     if isinstance(user, dict) and user:
+        guest_id = user.get("id")
         full_name = " ".join(filter(None, [user.get("first_name"), user.get("last_name")]))
         username = f"@{user['username']}" if user.get("username") else ""
-        uid = user.get("id")
-        meta = " | ".join(filter(None, [full_name, username, f"ID: {uid}" if uid else ""]))
+        meta = " | ".join(filter(None, [full_name, username, f"ID: {guest_id}" if guest_id else ""]))
         if meta:
             tg_lines.append(f"📲 Аккаунт Telegram: {meta}")
 
@@ -115,6 +117,24 @@ async def handle_booking(request: web.Request) -> web.Response:
     except Exception as exc:
         logger.exception("Не удалось отправить заявку админу: %s", exc)
         return web.json_response({"ok": False, "error": "Telegram send failed"}, status=502)
+
+    if guest_id and str(guest_id) != str(ADMIN_CHAT_ID):
+        visit_date = booking_state.get("date") or "выбранную дату"
+        visit_time = booking_state.get("time") or ""
+        zone = booking_state.get("zone") or "выбранную зону"
+        time_part = f" в {visit_time}" if visit_time else ""
+
+        guest_confirmation = (
+            "✅ <b>Заявка в NOVA LOUNGE отправлена!</b>\n\n"
+            f"📅 Визит: {visit_date}{time_part}\n"
+            f"🪑 Зона: {zone}\n"
+            "💵 Оплата производится в заведении с администратором.\n"
+            "Администратор скоро свяжется с вами для подтверждения."
+        )
+        try:
+            await bot.send_message(chat_id=guest_id, text=guest_confirmation, parse_mode="HTML")
+        except Exception as exc:
+            logger.warning("Не удалось отправить подтверждение гостю %s: %s", guest_id, exc)
 
     return web.json_response({"ok": True})
 
