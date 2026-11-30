@@ -447,6 +447,11 @@
       white-space: nowrap;
     }
 
+    .cta-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1120,10 +1125,40 @@
       } catch (e) {}
     };
 
-    document.getElementById("send-bot-btn").onclick = () => {
-      const payload = { type: "nova_lounge_booking", summary: buildSummary(), state };
-      if (tg) tg.sendData(JSON.stringify(payload));
-      else alert(payload.summary);
+    document.getElementById("send-bot-btn").onclick = async () => {
+      const btn = document.getElementById("send-bot-btn");
+      const payload = {
+        type: "nova_lounge_booking",
+        summary: buildSummary(),
+        state,
+        user: tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null
+      };
+
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = "Отправка...";
+
+      try {
+        const res = await fetch("/api/booking", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        btn.textContent = "Отправлено ✓";
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = oldText;
+          document.getElementById("summary-modal").classList.remove("open");
+          if (tg) tg.close();
+        }, 900);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+        alert("Не удалось отправить заявку в бот. Проверьте связь и попробуйте снова.");
+      }
     };
 
     loadState();
