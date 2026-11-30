@@ -7,16 +7,16 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-base: #0b090c;
-      --bg-surface: #141016;
-      --bg-card: #1b151e;
-      --bg-card-soft: #231b27;
-      --accent: #e03a5a;
-      --accent-2: #ff6b4a;
-      --accent-glow: rgba(224, 58, 90, 0.28);
-      --text-main: #f7f4f8;
-      --text-muted: #a69db0;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg-base: #0c0c0e;
+      --bg-surface: #141418;
+      --bg-card: #1b1b20;
+      --bg-card-soft: #24242b;
+      --accent: #f5b700;
+      --accent-2: #ffd43b;
+      --accent-glow: rgba(245, 183, 0, 0.25);
+      --text-main: #f7f6f2;
+      --text-muted: #aba89f;
+      --border: rgba(255, 212, 59, 0.14);
       --success: #28c780;
     }
 
@@ -30,7 +30,7 @@
       padding: 0 0 96px 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 50% -10%, rgba(224, 58, 90, 0.22), transparent 55%),
+        radial-gradient(circle at 50% -12%, rgba(245, 183, 0, 0.18), transparent 55%),
         var(--bg-base);
       color: var(--text-main);
       min-height: 100vh;
@@ -51,7 +51,8 @@
       margin: 0;
       font-size: 20px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
+      color: var(--accent-2);
     }
 
     .header p {
@@ -85,13 +86,13 @@
 
     .tab-btn.active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
+      color: #111114;
       box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .summary-box {
-      background: linear-gradient(180deg, rgba(224, 58, 90, 0.14), rgba(27, 21, 30, 0.95));
-      border: 1px solid rgba(224, 58, 90, 0.35);
+      background: linear-gradient(180deg, rgba(245, 183, 0, 0.13), rgba(27, 27, 32, 0.96));
+      border: 1px solid rgba(245, 183, 0, 0.35);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 14px;
@@ -105,7 +106,7 @@
     }
 
     .stat-card {
-      background: rgba(11, 9, 12, 0.65);
+      background: rgba(12, 12, 14, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -122,7 +123,7 @@
     .stat-value {
       font-size: 20px;
       font-weight: 800;
-      color: #fff;
+      color: var(--accent-2);
     }
 
     .stat-sub {
@@ -157,7 +158,7 @@
     }
 
     .badge.warn {
-      border-color: rgba(255, 107, 74, 0.5);
+      border-color: rgba(245, 183, 0, 0.55);
       color: var(--accent-2);
     }
 
@@ -182,6 +183,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      color: var(--accent-2);
     }
 
     .btn-ghost {
@@ -209,7 +211,6 @@
     }
 
     input[type="date"],
-    input[type="time"],
     input[type="text"],
     select {
       width: 100%;
@@ -245,9 +246,9 @@
     }
 
     .chip.active {
-      background: rgba(224, 58, 90, 0.2);
+      background: rgba(245, 183, 0, 0.18);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-2);
     }
 
     .item-row {
@@ -273,6 +274,7 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.35;
     }
 
     .item-price {
@@ -295,7 +297,7 @@
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--bg-card-soft);
-      color: #fff;
+      color: var(--accent-2);
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
@@ -321,8 +323,8 @@
       padding: 10px 10px 10px 12px;
       font-size: 14px;
       font-weight: 700;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent-2);
+      background: rgba(245, 183, 0, 0.08);
       border-right: 1px solid var(--border);
       user-select: none;
     }
@@ -350,7 +352,7 @@
       right: 0;
       bottom: 0;
       padding: 10px 14px 14px;
-      background: linear-gradient(180deg, rgba(11, 9, 12, 0.1), rgba(11, 9, 12, 0.96) 28%);
+      background: linear-gradient(180deg, rgba(12, 12, 14, 0.1), rgba(12, 12, 14, 0.96) 28%);
       backdrop-filter: blur(10px);
       z-index: 20;
     }
@@ -368,7 +370,7 @@
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.4px;
-      color: #fff;
+      color: #111114;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       box-shadow: 0 6px 24px var(--accent-glow);
       cursor: pointer;
@@ -409,6 +411,7 @@
       font-size: 16px;
       font-weight: 800;
       margin: 0 0 12px;
+      color: var(--accent-2);
     }
 
     .hidden {
@@ -444,16 +447,16 @@
           <div class="stat-card">
             <div class="stat-label">Зона и время</div>
             <div class="stat-value" id="zoneShortEl" style="font-size: 15px; line-height: 1.3;">1 этаж</div>
-            <div class="stat-sub" id="scheduleHintEl">Будни до 02:00</div>
+            <div class="stat-sub" id="scheduleHintEl">ПН–ЧТ: до 02:00</div>
           </div>
         </div>
         <div class="summary-footer">
-          <span class="badge" id="ruleBadgeEl">Без депозита</span>
+          <span class="badge" id="ruleBadgeEl">ПН–ЧТ: до 02:00</span>
           <button type="button" class="btn-ghost" onclick="resetAll()">Сбросить</button>
         </div>
       </div>
 
-      <!-- Дата, время, гости и зона -->
+      <!-- Дата, время и зона -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">Дата, время и зона</span>
@@ -461,11 +464,11 @@
         <div class="row-2" style="margin-bottom: 10px;">
           <div>
             <label for="dateInput">Дата визита</label>
-            <input type="date" id="dateInput" onchange="recalc()" />
+            <input type="date" id="dateInput" onchange="onDateChange()" />
           </div>
           <div>
             <label for="timeInput">Время визита</label>
-            <input type="time" id="timeInput" value="19:00" onchange="recalc()" />
+            <select id="timeInput" onchange="recalc()"></select>
           </div>
         </div>
 
@@ -477,11 +480,11 @@
         </div>
 
         <div class="note-box" id="psInfoBox">
-          Для стола с PS в ПТ–СБ после 17:00 минимальный заказ — <strong>2 500 ₽</strong> (любые позиции на выбор гостя; до 17:00 депозита за PS нет).
+          Стол с PS в ПТ–СБ после 17:00 — минимальный заказ от <strong>2 500 ₽</strong> (любые позиции на выбор гостя; до 17:00 депозита за PS нет).
         </div>
       </div>
 
-      <!-- Предзаказ: только кальян и чай -->
+      <!-- Предзаказ: кальян и чай -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">Предзаказ (кальян и чай)</span>
@@ -490,7 +493,7 @@
         <div class="item-row">
           <div>
             <div class="item-name">Кальян классический</div>
-            <div class="item-desc">Стандартная забивка</div>
+            <div class="item-desc">Классическая забивка</div>
             <div class="item-price">1 590 ₽</div>
           </div>
           <div class="stepper">
@@ -501,10 +504,20 @@
         </div>
 
         <div class="item-row" id="businessRow">
-          <div>
+          <div style="flex: 1;">
             <div class="item-name">Бизнес-перекур (кальян + чай)</div>
-            <div class="item-desc">Действует только до 17:00</div>
+            <div class="item-desc">Только до 17:00 · классический чай 600 мл входит в стоимость</div>
             <div class="item-price">1 290 ₽</div>
+            <div style="margin-top: 6px;">
+              <label for="businessTeaSelect">Классический чай (600 мл)</label>
+              <select id="businessTeaSelect" onchange="recalc()">
+                <option value="Ассам (600 мл)">Ассам (600 мл)</option>
+                <option value="Улун (600 мл)">Улун (600 мл)</option>
+                <option value="Пуэр (600 мл)">Пуэр (600 мл)</option>
+                <option value="Зелёный чай (600 мл)">Зелёный чай (600 мл)</option>
+                <option value="Чёрный классический (600 мл)">Чёрный классический (600 мл)</option>
+              </select>
+            </div>
           </div>
           <div class="stepper">
             <button type="button" class="step-btn" onclick="changeCount('business', -1)">−</button>
@@ -529,7 +542,7 @@
         <div class="item-row">
           <div>
             <div class="item-name">Чайник чая</div>
-            <div class="item-desc">Авторский, травяной или классический чай</div>
+            <div class="item-desc">Классический или фирменный чайник в предзаказ</div>
             <div class="item-price">450 ₽</div>
           </div>
           <div class="stepper">
@@ -554,7 +567,7 @@
         </div>
 
         <div class="note-box hidden" id="strongTobaccosBox" style="margin-bottom: 10px;">
-          <strong>Табаки для крепкого кальяна:</strong> Трофимов, Бонч, Darkside, Tangiers, Musthave.
+          <strong>Крепкие табаки:</strong> Трофимов, Бонч, Jent cigar, Tangiers.
         </div>
 
         <div style="margin-bottom: 10px;">
@@ -607,31 +620,42 @@
           <span class="badge">Ознакомление</span>
         </div>
         <p class="item-desc" style="margin-top: 0;">
-          В предзаказе доступны кальян и чай, а остальное меню можно посмотреть здесь и заказать на месте.
+          Раздел для ознакомления с ассортиментом заведения. В предзаказе доступны кальяны и чай, остальное заказывается на месте.
         </p>
 
         <div class="item-row">
           <div>
-            <div class="item-name">Кальяны и предложения</div>
-            <div class="item-desc">Классический кальян, бизнес-перекур до 17:00, комбо из 2 кальянов после 17:00</div>
+            <div class="item-name">Кальянная карта</div>
+            <div class="item-desc">
+              Классический кальян (1 590 ₽), бизнес-перекур до 17:00 с классическим чаем 600 мл (1 290 ₽), комбо из 2 кальянов после 17:00 (2 790 ₽). Крепкие: Трофимов, Бонч, Jent cigar, Tangiers.
+            </div>
           </div>
         </div>
+
         <div class="item-row">
           <div>
             <div class="item-name">Чайная карта</div>
-            <div class="item-desc">Улуны, пуэры, травяные сборы, ягодные и пряные чаи</div>
+            <div class="item-desc">
+              Классические чаи (Ассам, Улун, Пуэр, зелёный, чёрный — в т.ч. подача 600 мл), авторские и травяные чаи, чайные церемонии.
+            </div>
           </div>
         </div>
+
         <div class="item-row">
           <div>
             <div class="item-name">Напитки</div>
-            <div class="item-desc">Лимонады, морсы, соки, газированные и безалкогольные напитки, пиво</div>
+            <div class="item-desc">
+              Фирменные лимонады, морсы, соки, газированные и безалкогольные напитки, разливное и бутылочное пиво.
+            </div>
           </div>
         </div>
+
         <div class="item-row">
           <div>
             <div class="item-name">Закуски и десерты</div>
-            <div class="item-desc">Снеки к столу, сырные и мясные наборы, десерты к чаю</div>
+            <div class="item-desc">
+              Орехи и фисташки, гренки, сырные и мясные закуски, снеки к напиткам и десерты.
+            </div>
           </div>
         </div>
       </div>
@@ -720,9 +744,47 @@
       return day === 5 || day === 6; // 5 = ПТ, 6 = СБ
     }
 
+    // Слоты времени строго в рамках графика работы заведения:
+    // ПН–ЧТ: 12:00–02:00; ПТ–СБ: 12:00–04:00 (воскресенье по умолчанию до 02:00)
+    function populateTimeSlots() {
+      const select = document.getElementById("timeInput");
+      const prevValue = select.value;
+      const weekend = isWeekendFridayOrSaturday();
+      const endHour = weekend ? 4 : 2;
+
+      const slots = [];
+      for (let h = 12; h <= 23; h++) {
+        slots.push(`${String(h).padStart(2, "0")}:00`);
+        slots.push(`${String(h).padStart(2, "0")}:30`);
+      }
+      for (let h = 0; h <= endHour; h++) {
+        slots.push(`${String(h).padStart(2, "0")}:00`);
+        if (h < endHour) {
+          slots.push(`${String(h).padStart(2, "0")}:30`);
+        }
+      }
+
+      select.innerHTML = slots.map((s) => `<option value="${s}">${s}</option>`).join("");
+
+      if (prevValue && slots.includes(prevValue)) {
+        select.value = prevValue;
+      } else if (slots.includes("19:00")) {
+        select.value = "19:00";
+      } else {
+        select.value = slots[0];
+      }
+    }
+
+    function onDateChange() {
+      populateTimeSlots();
+      recalc();
+    }
+
     function isAfter17() {
       const val = document.getElementById("timeInput").value || "19:00";
       const [hh, mm] = val.split(":").map(Number);
+      // Часы 00:00..04:00 относятся к позднему вечеру/ночи (после 17:00)
+      if (hh < 12) return true;
       return (hh * 60 + (mm || 0)) >= 17 * 60;
     }
 
@@ -838,25 +900,25 @@
 
       const psMinApplies = isPs && weekend && after17;
       let total = itemsSubtotal;
-      let badgeText = weekend ? "График ПТ–СБ: до 04:00" : "График будни: до 02:00";
+      let badgeText = weekend ? "ПТ–СБ: до 04:00" : "ПН–ЧТ: до 02:00";
       let badgeClass = "badge";
 
       if (psMinApplies) {
         if (!hasAnySelection) {
           total = 0;
-          badgeText = "PS (ПТ–СБ после 17:00): минимум 2 500 ₽";
+          badgeText = "PS (ПТ–СБ после 17:00): от 2 500 ₽";
           badgeClass = "badge warn";
         } else if (itemsSubtotal < PRICES.psMinOrder) {
           total = PRICES.psMinOrder;
-          badgeText = `До минимума PS 2 500 ₽ (+${PRICES.psMinOrder - itemsSubtotal} ₽)`;
+          badgeText = `Минимум PS 2 500 ₽ (+${PRICES.psMinOrder - itemsSubtotal} ₽)`;
           badgeClass = "badge warn";
         } else {
           total = itemsSubtotal;
           badgeText = "Минимум 2 500 ₽ выполнен";
           badgeClass = "badge ok";
         }
-      } else if (isPs) {
-        badgeText = weekend ? "До 17:00 за PS депозита нет" : "Будни: минимум не накручивается";
+      } else if (isPs && weekend && !after17) {
+        badgeText = "PS до 17:00: без депозита";
         badgeClass = "badge ok";
       }
 
@@ -864,7 +926,7 @@
       document.getElementById("totalSubEl").textContent =
         itemsSubtotal > 0 ? `Позиций на ${itemsSubtotal.toLocaleString("ru-RU")} ₽` : "Без доплат";
       document.getElementById("zoneShortEl").textContent = state.zone;
-      document.getElementById("scheduleHintEl").textContent = weekend ? "ПТ–СБ до 04:00" : "Будни до 02:00";
+      document.getElementById("scheduleHintEl").textContent = weekend ? "ПТ–СБ: до 04:00" : "ПН–ЧТ: до 02:00";
 
       const badgeEl = document.getElementById("ruleBadgeEl");
       badgeEl.textContent = badgeText;
@@ -902,6 +964,7 @@
       const nameVal = document.getElementById("guestNameInput").value.trim();
       const phoneDigits = document.getElementById("guestPhoneInput").value.trim();
       const flavorVal = document.getElementById("flavorInput").value.trim();
+      const businessTea = document.getElementById("businessTeaSelect").value;
       const fruits = getSelectedValues("[data-fruit]");
       const bowls = getSelectedValues("[data-bowl]");
 
@@ -927,7 +990,9 @@
       ];
 
       if (state.counts.hookah) lines.push(`• Кальян классический × ${state.counts.hookah}`);
-      if (state.counts.business) lines.push(`• Бизнес-перекур (кальян + чай) × ${state.counts.business}`);
+      if (state.counts.business) {
+        lines.push(`• Бизнес-перекур (кальян + ${businessTea}) × ${state.counts.business}`);
+      }
       if (state.counts.combo2) lines.push(`• Комбо 2 кальяна × ${state.counts.combo2}`);
       if (state.counts.tea) lines.push(`• Чайник чая × ${state.counts.tea}`);
       if (flavorVal) lines.push(`💨 Вкусы/табаки: ${flavorVal}`);
@@ -953,6 +1018,7 @@
               zone: state.zone,
               strength: state.strength,
               counts: state.counts,
+              businessTea,
               fruits,
               bowls,
               flavor: flavorVal,
@@ -982,6 +1048,7 @@
     }
 
     setDefaultDate();
+    populateTimeSlots();
     recalc();
   </script>
 </body>
