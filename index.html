@@ -284,6 +284,13 @@
       color: var(--accent-2);
     }
 
+    .chip-extra {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-left: 3px;
+    }
+
     .item-row {
       display: flex;
       align-items: flex-start;
@@ -621,11 +628,13 @@
           <div class="chips" style="margin-bottom: 10px;">
             <button type="button" class="chip active" data-strength="Лёгкий" onclick="selectStrength(this)">Лёгкий</button>
             <button type="button" class="chip" data-strength="Средний" onclick="selectStrength(this)">Средний</button>
-            <button type="button" class="chip" data-strength="Крепкий" onclick="selectStrength(this)">Крепкий</button>
+            <button type="button" class="chip" data-strength="Крепкий" onclick="selectStrength(this)">
+              Крепкий<span class="chip-extra">(+490 ₽)</span>
+            </button>
           </div>
 
           <div class="note-box hidden" id="strongTobaccosBox" style="margin-bottom: 10px;">
-            <strong>Крепкие табаки:</strong> Трофимов, Бонч, Jent cigar, Tangiers.
+            <strong>Крепкие табаки (доплата +490 ₽ за кальян):</strong> Трофимов, Бонч, Jent cigar, Tangiers.
           </div>
 
           <div style="margin-bottom: 10px;">
@@ -700,7 +709,7 @@
           • Классический кальян — 1 590 ₽<br />
           • Бизнес-перекур (ПН–ПТ до 17:00, кальян + чай 600 мл) — 1 290 ₽<br />
           • Комбо: 2 кальяна (ПН–ПТ после 17:00; СБ–ВС с открытия) — 2 790 ₽<br />
-          • Крепкие табаки — 2 080 ₽ (Трофимов, Бонч, Jent cigar, Tangiers)
+          • Крепкие табаки — доплата +490 ₽ за кальян (Трофимов, Бонч, Jent cigar, Tangiers)
         </div>
 
         <div class="menu-cat-title">Чайная карта (600 мл / 1200 мл; 600 мл — только для бизнес-перекура)</div>
@@ -718,7 +727,7 @@
 
         <div class="menu-cat-title">Закуски и десерты</div>
         <div class="item-desc">
-          • Закуски: орехи, фисташки, гренки, мясные закуски, снеки к напиткам<br />
+          • Закуски: орехи, фисташки, мясные закуски, снеки к напиткам<br />
           • Десерты: чизкейк
         </div>
       </div>
@@ -769,7 +778,6 @@
       tg.expand();
     }
 
-    // Закрытие клавиатуры на iOS/Android при тапе в любое пустое место вне поля ввода
     document.addEventListener("pointerdown", (e) => {
       const active = document.activeElement;
       if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
@@ -781,7 +789,7 @@
 
     const PRICES = {
       hookah: 1590,
-      strongHookah: 2080,
+      strongExtra: 490,
       business: 1290,
       combo2: 2790,
       psMinOrder: 2500
@@ -1005,7 +1013,6 @@
     function computeSubtotal() {
       if (state.onlyBooking) return 0;
 
-      const unitHookahPrice = state.strength === "Крепкий" ? PRICES.strongHookah : PRICES.hookah;
       const hookahTeaVol = document.getElementById("hookahTeaVolume").value;
       const hookahTeaName = document.getElementById("hookahTeaFlavor").value;
       const hookahTeaAddon =
@@ -1013,11 +1020,17 @@
           ? state.counts.hookah * getTeaPrice(hookahTeaName, hookahTeaVol)
           : 0;
 
+      const totalHookahsCount =
+        state.counts.hookah + state.counts.business + state.counts.combo2 * 2;
+      const strongAddon =
+        state.strength === "Крепкий" ? totalHookahsCount * PRICES.strongExtra : 0;
+
       return (
-        state.counts.hookah * unitHookahPrice +
+        state.counts.hookah * PRICES.hookah +
         hookahTeaAddon +
         state.counts.business * PRICES.business +
-        state.counts.combo2 * PRICES.combo2
+        state.counts.combo2 * PRICES.combo2 +
+        strongAddon
       );
     }
 
@@ -1172,7 +1185,9 @@
         bowls = getSelectedValues("[data-bowl]");
         businessTea = document.getElementById("businessTeaFlavor").value;
 
-        lines.push(`🔥 Крепость: ${state.strength}`);
+        const strengthLabel =
+          state.strength === "Крепкий" ? "Крепкий (+490 ₽ за кальян)" : state.strength;
+        lines.push(`🔥 Крепость: ${strengthLabel}`);
         if (state.counts.business) {
           lines.push(`• Бизнес-перекур (кальян + ${businessTea}, 600 мл) × ${state.counts.business}`);
         }
@@ -1180,7 +1195,7 @@
           const hVol = document.getElementById("hookahTeaVolume").value;
           const hTea = document.getElementById("hookahTeaFlavor").value;
           const teaSuffix = hVol !== "none" ? ` + чай ${hTea} (${hVol} мл)` : "";
-          lines.push(`• Кальян (${state.strength})${teaSuffix} × ${state.counts.hookah}`);
+          lines.push(`• Кальян${teaSuffix} × ${state.counts.hookah}`);
         }
         if (state.counts.combo2) {
           lines.push(`• Комбо 2 кальяна × ${state.counts.combo2}`);
