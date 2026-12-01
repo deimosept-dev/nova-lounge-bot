@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NOVA LOUNGE — Бронь и предзаказ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -220,7 +220,7 @@
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 16px; /* 16px — iOS не зумит поле при фокусе */
       outline: none;
     }
 
@@ -400,10 +400,6 @@
       margin: 12px 0 6px;
     }
 
-    .menu-cat-title:first-of-type {
-      margin-top: 4px;
-    }
-
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -537,16 +533,28 @@
           <button type="button" class="chip" data-zone="Стол с PS" onclick="selectZone(this)">Стол с PS</button>
         </div>
 
+        <div class="item-row" style="align-items: center; border-bottom: none; padding-bottom: 0;">
+          <div>
+            <div class="item-name">Количество гостей</div>
+            <div class="item-desc">Включая вас</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="changeGuests(-1)">−</button>
+            <span class="step-val" id="guestsVal">2</span>
+            <button type="button" class="step-btn" onclick="changeGuests(1)">+</button>
+          </div>
+        </div>
+
         <label class="checkbox-row" for="onlyBookingCheckbox">
           <input type="checkbox" id="onlyBookingCheckbox" onchange="toggleOnlyBooking()" />
           <div>
             <div class="checkbox-label">Только бронь стола без предзаказа</div>
-            <div class="checkbox-sub">Останутся только выбор зоны и контакты гостя</div>
+            <div class="checkbox-sub" id="onlyBookingSub">Останутся только выбор зоны и контакты гостя</div>
           </div>
         </label>
 
         <div class="note-box" id="psInfoBox">
-          Стол с PS в ПТ–СБ после 17:00 — минимальный заказ от <strong>2 500 ₽</strong> (любые позиции на выбор гостя; до 17:00 депозита за PS нет).
+          Стол с PS в ПТ–СБ после 17:00 — минимальный заказ от <strong>2 500 ₽</strong> (любые позиции на выбор гостя; до 17:00 депозита за PS нет). В это время бронь без предзаказа недоступна.
         </div>
       </div>
 
@@ -641,7 +649,7 @@
             <label for="flavorInput">Пожелания по вкусам / табакам</label>
             <input
               type="text"
-              id="flavorInput"
+              id="flavorInput" maxlength="200"
               enterkeyhint="done"
               placeholder="Например: ягодный микс, мята, цитрус"
               oninput="recalc()"
@@ -669,7 +677,7 @@
           <label for="guestNameInput">Ваше имя</label>
           <input
             type="text"
-            id="guestNameInput"
+            id="guestNameInput" maxlength="50" autocomplete="name"
             enterkeyhint="done"
             placeholder="Например: Алексей"
             oninput="recalc()"
@@ -682,7 +690,7 @@
             <span class="phone-prefix">+7</span>
             <input
               type="text"
-              id="guestPhoneInput"
+              id="guestPhoneInput" autocomplete="tel-national"
               inputmode="tel"
               enterkeyhint="done"
               placeholder="999 123-45-67"
@@ -776,6 +784,32 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      try {
+        tg.setHeaderColor("#0b0b0d");
+        tg.setBackgroundColor("#0b0b0d");
+      } catch (e) {}
+    }
+
+    function notify(msg) {
+      try {
+        if (tg && tg.showAlert) return tg.showAlert(msg);
+      } catch (e) {}
+      alert(msg);
+    }
+
+    // Enter на клавиатуре закрывает её
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();
+    });
+
+    function nightSuffix(dateVal, timeVal) {
+      const hh = Number((timeVal || "12:00").split(":")[0]);
+      if (!dateVal || hh >= 12) return "";
+      const [y, m, d] = dateVal.split("-").map(Number);
+      const next = new Date(y, m - 1, d + 1);
+      const dd = String(next.getDate()).padStart(2, "0");
+      const mm = String(next.getMonth() + 1).padStart(2, "0");
+      return ` (ночь, уже ${dd}.${mm})`;
     }
 
     document.addEventListener("pointerdown", (e) => {
@@ -820,6 +854,7 @@
 
     const state = {
       zone: "1 этаж",
+      guests: 2,
       strength: "Лёгкий",
       onlyBooking: false,
       counts: {
@@ -846,15 +881,32 @@
       return volume === "1200" ? tea.p1200 : tea.p600;
     }
 
+    const MIN_LEAD_MINUTES = 0; // за сколько минут до визита ещё можно бронировать
+
+    // Реальный момент слота: ночные слоты (00:00–04:00) относятся к следующим суткам
+    function slotDateTime(dateVal, slot) {
+      const [y, m, d] = dateVal.split("-").map(Number);
+      const [hh, mm] = slot.split(":").map(Number);
+      return new Date(y, m - 1, d + (hh < 12 ? 1 : 0), hh, mm);
+    }
+
+    function isSlotAvailable(dateVal, slot) {
+      if (!dateVal || !slot) return false;
+      return slotDateTime(dateVal, slot).getTime() >= Date.now() + MIN_LEAD_MINUTES * 60000;
+    }
+
     function setDefaultDate() {
       const el = document.getElementById("dateInput");
-      if (!el.value) {
-        const now = new Date();
-        const yyyy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, "0");
-        const dd = String(now.getDate()).padStart(2, "0");
-        el.value = `${yyyy}-${mm}-${dd}`;
-      }
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const today = `${yyyy}-${mm}-${dd}`;
+      // до 05:00 ещё идёт вчерашняя смена — разрешаем вчерашнюю дату (ночные слоты)
+      const minD = new Date(now);
+      if (now.getHours() < 5) minD.setDate(minD.getDate() - 1);
+      el.min = `${minD.getFullYear()}-${String(minD.getMonth() + 1).padStart(2, "0")}-${String(minD.getDate()).padStart(2, "0")}`;
+      if (!el.value) el.value = today;
     }
 
     function getDayOfWeek() {
@@ -893,7 +945,7 @@
       const prevValue = select.value;
       const { startHour, endHour } = getScheduleConfig();
 
-      const slots = [];
+      let slots = [];
       for (let h = startHour; h <= 23; h++) {
         slots.push(`${String(h).padStart(2, "0")}:00`);
         slots.push(`${String(h).padStart(2, "0")}:30`);
@@ -905,7 +957,16 @@
         }
       }
 
-      select.innerHTML = slots.map((s) => `<option value="${s}">${s}</option>`).join("");
+      const dateVal = document.getElementById("dateInput").value;
+      if (dateVal) slots = slots.filter((s) => isSlotAvailable(dateVal, s));
+      if (!slots.length) {
+        select.innerHTML = '<option value="">Нет свободных слотов</option>';
+        return;
+      }
+
+      select.innerHTML = slots
+        .map((s) => `<option value="${s}">${Number(s.slice(0, 2)) < 12 ? s + " · ночь" : s}</option>`)
+        .join("");
 
       if (prevValue && slots.includes(prevValue)) {
         select.value = prevValue;
@@ -958,6 +1019,11 @@
       recalc();
     }
 
+    function changeGuests(delta) {
+      state.guests = Math.min(30, Math.max(1, state.guests + delta));
+      document.getElementById("guestsVal").textContent = state.guests;
+    }
+
     function changeCount(key, delta) {
       const next = Math.max(0, (state.counts[key] || 0) + delta);
       state.counts[key] = next;
@@ -971,7 +1037,11 @@
         digits = digits.slice(1);
       }
       digits = digits.slice(0, 10);
-      input.value = digits;
+      let out = digits.slice(0, 3);
+      if (digits.length > 3) out += " " + digits.slice(3, 6);
+      if (digits.length > 6) out += "-" + digits.slice(6, 8);
+      if (digits.length > 8) out += "-" + digits.slice(8, 10);
+      input.value = out;
     }
 
     function openModal(id) {
@@ -1034,12 +1104,47 @@
       );
     }
 
+    // Единый расчёт итога — используется и на экране, и при отправке
+    function computeTotals() {
+      const itemsSubtotal = computeSubtotal();
+      const hasAnySelection =
+        !state.onlyBooking &&
+        (itemsSubtotal > 0 ||
+          Boolean(document.getElementById("flavorInput").value.trim()) ||
+          getSelectedValues("[data-fruit]").length > 0 ||
+          getSelectedValues("[data-bowl]").length > 0);
+      const psMinApplies =
+        !state.onlyBooking &&
+        state.zone === "Стол с PS" &&
+        isFridayOrSaturday() &&
+        isAfter17();
+      let total = state.onlyBooking ? 0 : itemsSubtotal;
+      if (psMinApplies && hasAnySelection && itemsSubtotal < PRICES.psMinOrder) {
+        total = PRICES.psMinOrder;
+      }
+      return { itemsSubtotal, hasAnySelection, psMinApplies, total };
+    }
+
     function recalc() {
       const schedule = getScheduleConfig();
       const satOrSun = isSaturdayOrSunday();
       const friOrSat = isFridayOrSaturday();
       const after17 = isAfter17();
       const isPs = state.zone === "Стол с PS";
+
+      // PS в ПТ–СБ после 17:00: «Только бронь» недоступна (обязателен предзаказ от 2 500 ₽)
+      const psLocked = isPs && friOrSat && after17;
+      const onlyCb = document.getElementById("onlyBookingCheckbox");
+      if (psLocked && state.onlyBooking) {
+        state.onlyBooking = false;
+        onlyCb.checked = false;
+        document.getElementById("preorderSection").classList.remove("hidden");
+      }
+      onlyCb.disabled = psLocked;
+      onlyCb.closest("label").style.opacity = psLocked ? "0.5" : "";
+      document.getElementById("onlyBookingSub").textContent = psLocked
+        ? "Недоступно: для стола с PS в ПТ–СБ после 17:00 нужен предзаказ от 2 500 ₽"
+        : "Останутся только выбор зоны и контакты гостя";
 
       const businessRow = document.getElementById("businessRow");
       const hookahRow = document.getElementById("hookahRow");
@@ -1068,16 +1173,7 @@
         document.getElementById("count-combo2").textContent = "0";
       }
 
-      const itemsSubtotal = computeSubtotal();
-      const hasAnySelection =
-        !state.onlyBooking &&
-        (itemsSubtotal > 0 ||
-          Boolean(document.getElementById("flavorInput").value.trim()) ||
-          getSelectedValues("[data-fruit]").length > 0 ||
-          getSelectedValues("[data-bowl]").length > 0);
-
-      const psMinApplies = !state.onlyBooking && isPs && friOrSat && after17;
-      let total = state.onlyBooking ? 0 : itemsSubtotal;
+      const { itemsSubtotal, hasAnySelection, psMinApplies, total } = computeTotals();
       let badgeText = schedule.label;
       let badgeClass = "badge";
 
@@ -1085,15 +1181,12 @@
         badgeText = "Только бронь без предзаказа";
       } else if (psMinApplies) {
         if (!hasAnySelection) {
-          total = 0;
           badgeText = "PS (ПТ–СБ после 17:00): от 2 500 ₽";
           badgeClass = "badge warn";
         } else if (itemsSubtotal < PRICES.psMinOrder) {
-          total = PRICES.psMinOrder;
           badgeText = `Минимум PS 2 500 ₽ (+${PRICES.psMinOrder - itemsSubtotal} ₽)`;
           badgeClass = "badge warn";
         } else {
-          total = itemsSubtotal;
           badgeText = "Минимум 2 500 ₽ выполнен";
           badgeClass = "badge ok";
         }
@@ -1118,6 +1211,8 @@
 
     function resetAll() {
       state.zone = "1 этаж";
+      state.guests = 2;
+      document.getElementById("guestsVal").textContent = "2";
       state.strength = "Лёгкий";
       state.onlyBooking = false;
       state.counts = { hookah: 0, business: 0, combo2: 0 };
@@ -1139,6 +1234,8 @@
         document.getElementById(`count-${k}`).textContent = "0";
       });
       document.getElementById("hookahTeaVolume").value = "none";
+      document.getElementById("hookahTeaFlavor").selectedIndex = 0;
+      document.getElementById("businessTeaFlavor").selectedIndex = 0;
       document.getElementById("flavorInput").value = "";
       document.getElementById("strongTobaccosBox").classList.add("hidden");
       updateAddonBadges();
@@ -1154,22 +1251,42 @@
       const dateVal = document.getElementById("dateInput").value;
       const timeVal = document.getElementById("timeInput").value;
       const nameVal = document.getElementById("guestNameInput").value.trim();
-      const phoneDigits = document.getElementById("guestPhoneInput").value.trim();
+      const phoneRaw = document.getElementById("guestPhoneInput").value.trim();
+      const phoneDigits = phoneRaw.replace(/\D/g, "");
 
-      const friOrSat = isFridayOrSaturday();
-      const after17 = isAfter17();
-      const itemsSubtotal = computeSubtotal();
+      const { total, psMinApplies } = computeTotals();
 
-      let total = state.onlyBooking ? 0 : itemsSubtotal;
-      if (!state.onlyBooking && state.zone === "Стол с PS" && friOrSat && after17 && itemsSubtotal < PRICES.psMinOrder) {
-        total = PRICES.psMinOrder;
+      const minDate = document.getElementById("dateInput").min;
+      if (!dateVal || !timeVal || (minDate && dateVal < minDate)) {
+        notify("Выберите корректную дату и время визита.");
+        return;
+      }
+      if (!isSlotAvailable(dateVal, timeVal)) {
+        notify("Выбранное время уже прошло. Выберите другое.");
+        populateTimeSlots();
+        recalc();
+        return;
+      }
+      if (nameVal.length < 2) {
+        notify("Укажите ваше имя.");
+        return;
+      }
+      if (phoneDigits.length !== 10) {
+        notify("Введите телефон полностью: 10 цифр после +7.");
+        return;
+      }
+      const hookahsTotal = state.counts.hookah + state.counts.business + state.counts.combo2;
+      if (!state.onlyBooking && hookahsTotal === 0) {
+        notify("Выберите кальян в предзаказе или включите «Только бронь стола без предзаказа».");
+        return;
       }
 
       const lines = [
         "🆕 Новая бронь — NOVA LOUNGE",
         `📅 Дата: ${dateVal || "не указана"}`,
-        `🕒 Время: ${timeVal || "не указано"}`,
-        `🪑 Зона: ${state.zone}`
+        `🕒 Время: ${timeVal}${nightSuffix(dateVal, timeVal)}`,
+        `🪑 Зона: ${state.zone}`,
+        `👥 Гостей: ${state.guests}`
       ];
 
       let flavorVal = "";
@@ -1204,24 +1321,30 @@
         if (fruits.length) lines.push(`🍊 Фруктовая чаша: ${fruits.join(", ")}`);
         if (bowls.length) lines.push(`🧊 Добавки в колбу: ${bowls.join(", ")}`);
         lines.push(`💰 Итого: ${total.toLocaleString("ru-RU")} ₽ (оплата в заведении)`);
+        if (psMinApplies) lines.push("ℹ️ Стол с PS (ПТ–СБ после 17:00): минимальный заказ 2 500 ₽");
       }
 
       if (nameVal) lines.push(`👤 Имя: ${nameVal}`);
-      if (phoneDigits) lines.push(`📞 Телефон: +7 ${phoneDigits}`);
+      if (phoneDigits) lines.push(`📞 Телефон: +7 ${phoneRaw}`);
 
       btn.disabled = true;
       btn.textContent = "Отправка...";
+
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 15000);
 
       try {
         const res = await fetch("/api/booking", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
           body: JSON.stringify({
             summary: lines.join("\n"),
             state: {
               date: dateVal,
               time: timeVal,
               zone: state.zone,
+              guests: state.guests,
               onlyBooking: state.onlyBooking,
               strength: state.strength,
               counts: state.counts,
@@ -1231,7 +1354,8 @@
               flavor: flavorVal,
               total
             },
-            user: tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null
+            user: tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null,
+            initData: tg ? tg.initData : "" // для проверки подписи на сервере
           })
         });
 
@@ -1250,7 +1374,9 @@
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "ОФОРМИТЬ БРОНЬ";
-        alert("Не удалось отправить заявку. Попробуйте ещё раз.");
+        notify("Не удалось отправить заявку. Попробуйте ещё раз.");
+      } finally {
+        clearTimeout(to);
       }
     }
 
