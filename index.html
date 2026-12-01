@@ -600,6 +600,9 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+    input[type="time"] { display: block; -webkit-appearance: none; appearance: none; min-height: 44px; font-family: inherit; }
+    .time-hint { margin-top: 5px; font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+    .time-hint.err { color: #ff6b6b; }
   </style>
 </head>
 <body>
@@ -657,7 +660,8 @@
           </div>
           <div>
             <label for="timeInput">Время визита</label>
-            <select id="timeInput" onchange="recalc()"></select>
+            <input type="time" id="timeInput" step="60" onchange="recalc()" oninput="recalc()" />
+            <div class="time-hint" id="timeHintEl"></div>
           </div>
         </div>
 
@@ -1178,41 +1182,48 @@
       return { startHour: 12, endHour: 2, label: "ПН–ЧТ: 12:00–02:00" };
     }
 
-    function populateTimeSlots() {
-      const select = document.getElementById("timeInput");
-      const prevValue = select.value;
+    function fmtHour(h) {
+      return String(h % 24).padStart(2, "0") + ":00";
+    }
+
+    // Ночные часы (до 12:00) считаем продолжением смены: 01:00 -> 25:00
+    function timeToMinutes(val) {
+      const [hh, mm] = val.split(":").map(Number);
+      return (hh < 12 ? hh + 24 : hh) * 60 + (mm || 0);
+    }
+
+    function checkTime(dateVal, val) {
+      if (!val) return { ok: false, msg: "Укажите время визита" };
       const { startHour, endHour } = getScheduleConfig();
-
-      let slots = [];
-      for (let h = startHour; h <= 23; h++) {
-        slots.push(`${String(h).padStart(2, "0")}:00`);
-        slots.push(`${String(h).padStart(2, "0")}:30`);
+      const t = timeToMinutes(val);
+      if (t < startHour * 60 || t > (24 + endHour) * 60) {
+        return { ok: false, msg: `Мы работаем ${fmtHour(startHour)}–${fmtHour(endHour)}` };
       }
-      for (let h = 0; h <= endHour; h++) {
-        slots.push(`${String(h).padStart(2, "0")}:00`);
-        if (h < endHour) {
-          slots.push(`${String(h).padStart(2, "0")}:30`);
-        }
+      if (!isSlotAvailable(dateVal, val)) {
+        return { ok: false, msg: "Это время уже прошло" };
       }
+      return { ok: true, msg: "" };
+    }
 
+    // Подбирает время по умолчанию, если текущее пустое или не подходит под график/дату
+    function populateTimeSlots() {
+      const input = document.getElementById("timeInput");
       const dateVal = document.getElementById("dateInput").value;
-      if (dateVal) slots = slots.filter((s) => isSlotAvailable(dateVal, s));
-      if (!slots.length) {
-        select.innerHTML = '<option value="">Нет свободных слотов</option>';
+      if (input.value && checkTime(dateVal, input.value).ok) return;
+
+      if (checkTime(dateVal, "19:00").ok) {
+        input.value = "19:00";
         return;
       }
-
-      select.innerHTML = slots
-        .map((s) => `<option value="${s}">${Number(s.slice(0, 2)) < 12 ? s + " · ночь" : s}</option>`)
-        .join("");
-
-      if (prevValue && slots.includes(prevValue)) {
-        select.value = prevValue;
-      } else if (slots.includes("19:00")) {
-        select.value = "19:00";
-      } else {
-        select.value = slots[0];
+      const { startHour, endHour } = getScheduleConfig();
+      for (let t = startHour * 60; t <= (24 + endHour) * 60; t += 30) {
+        const val = `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+        if (checkTime(dateVal, val).ok) {
+          input.value = val;
+          return;
+        }
       }
+      input.value = "";
     }
 
     function onDateChange() {
@@ -1368,6 +1379,12 @@
 
     function recalc() {
       const schedule = getScheduleConfig();
+      {
+        const chk = checkTime(document.getElementById("dateInput").value, document.getElementById("timeInput").value);
+        const hint = document.getElementById("timeHintEl");
+        hint.textContent = chk.ok ? "Любое время, например 19:15" : chk.msg;
+        hint.classList.toggle("err", !chk.ok);
+      }
       const satOrSun = isSaturdayOrSunday();
       const friOrSat = isFridayOrSaturday();
       const after17 = isAfter17();
@@ -1505,10 +1522,9 @@
         notify("Выберите корректную дату и время визита.");
         return;
       }
-      if (!isSlotAvailable(dateVal, timeVal)) {
-        notify("Выбранное время уже прошло. Выберите другое.");
-        populateTimeSlots();
-        recalc();
+      const timeCheck = checkTime(dateVal, timeVal);
+      if (!timeCheck.ok) {
+        notify(`${timeCheck.msg}. Укажите другое время.`);
         return;
       }
       if (nameVal.length < 2) {
