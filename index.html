@@ -963,7 +963,7 @@
       <div class="tagline">кальян · чай · атмосфера</div>
       <div class="welcome" id="welcomeEl"></div>
       <div class="open-pill closed" id="openPill"><span class="live-dot"></span><span id="openText">…</span></div>
-      <p>ПН–ЧТ: 12:00–02:00 · ПТ: 12:00–04:00 · СБ: 15:00–04:00 · ВС: 15:00–02:00</p>
+      <p>ПН–ЧТ: 12:00–02:00 · ПТ: 12:00–04:00 · СБ: 13:00–04:00 · ВС: 13:00–02:00</p>
     </div>
 
     <div class="tabs" data-tab="booking">
@@ -1351,7 +1351,7 @@
       totalRaf = requestAnimationFrame(tick);
     }
 
-    const SCHEDULE = { 1: [12, 2], 2: [12, 2], 3: [12, 2], 4: [12, 2], 5: [12, 4], 6: [15, 4], 0: [15, 2] };
+    const SCHEDULE = { 1: [12, 2], 2: [12, 2], 3: [12, 2], 4: [12, 2], 5: [12, 4], 6: [13, 4], 0: [13, 2] };
 
     function updateOpenStatus() {
       const now = new Date();
@@ -1556,10 +1556,10 @@
         return { startHour: 12, endHour: 4, label: "ПТ: 12:00–04:00" };
       }
       if (dow === 6) {
-        return { startHour: 15, endHour: 4, label: "СБ: 15:00–04:00" };
+        return { startHour: 13, endHour: 4, label: "СБ: 13:00–04:00" };
       }
       if (dow === 0) {
-        return { startHour: 15, endHour: 2, label: "ВС: 15:00–02:00" };
+        return { startHour: 13, endHour: 2, label: "ВС: 13:00–02:00" };
       }
       return { startHour: 12, endHour: 2, label: "ПН–ЧТ: 12:00–02:00" };
     }
