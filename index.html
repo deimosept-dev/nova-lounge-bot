@@ -471,12 +471,147 @@
     .hidden {
       display: none !important;
     }
+
+    /* ================= PREMIUM LAYER ================= */
+    input, select { color-scheme: dark; }
+    body { overflow-x: hidden; }
+    .container { position: relative; z-index: 2; }
+
+    /* Живой фон */
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; will-change: transform; animation: drift 20s ease-in-out infinite alternate; }
+    .orb.o1 { width: 340px; height: 340px; left: -110px; top: -90px; background: radial-gradient(circle, rgba(230,168,23,.34), transparent 68%); }
+    .orb.o2 { width: 380px; height: 380px; right: -170px; top: 38%; background: radial-gradient(circle, rgba(201,138,0,.22), transparent 68%); animation-duration: 26s; animation-delay: -7s; }
+    .orb.o3 { width: 320px; height: 320px; left: -120px; bottom: -120px; background: radial-gradient(circle, rgba(230,168,23,.18), transparent 68%); animation-duration: 30s; animation-delay: -13s; }
+    @keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(50px,70px,0) scale(1.25); } }
+    .grain { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .06; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+    /* Шапка */
+    .header { padding: 10px 0 2px; margin-bottom: 16px; animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+    .logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), #ffd36b); color: #111114; font-weight: 900; font-size: 24px; margin-bottom: 10px;
+      box-shadow: 0 10px 34px rgba(230,168,23,.38), inset 0 1px 0 rgba(255,255,255,.5); animation: float 4.5s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .header h1 { font-size: 27px; font-weight: 900; letter-spacing: 6px; text-indent: 6px;
+      background: linear-gradient(100deg, #b57a00 0%, #ffe29a 40%, #e6a817 60%, #b57a00 100%); background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: shine 7s linear infinite; }
+    @keyframes shine { to { background-position: 220% center; } }
+    .tagline { margin-top: 4px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); }
+    .welcome { margin-top: 8px; font-size: 13px; color: var(--text-main); min-height: 1px; }
+    .open-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(40,199,128,.10); border: 1px solid rgba(40,199,128,.38); color: var(--success); }
+    .open-pill.closed { background: rgba(255,255,255,.04); border-color: var(--border); color: var(--text-muted); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: ping 1.8s infinite; }
+    .open-pill.closed .live-dot { animation: none; opacity: .6; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(40,199,128,.6); } 70% { box-shadow: 0 0 0 8px rgba(40,199,128,0); } 100% { box-shadow: 0 0 0 0 rgba(40,199,128,0); } }
+    .header p { margin-top: 10px; }
+
+    /* Вкладки со скользящим индикатором */
+    .tabs { position: relative; }
+    .tabs::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 18px) / 2); border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 4px 18px var(--accent-glow);
+      transition: transform .38s cubic-bezier(.2,.9,.25,1); }
+    .tabs[data-tab="menu"]::before { transform: translateX(calc(100% + 8px)); }
+    .tab-btn { position: relative; z-index: 1; transition: color .3s ease; }
+    .tab-btn.active { background: transparent; box-shadow: none; color: #111114; }
+
+    /* Карточки */
+    .card, .summary-box { animation: rise .65s cubic-bezier(.2,.8,.2,1) both; }
+    .card { background: linear-gradient(180deg, rgba(36,36,43,.78), rgba(22,22,27,.78)); border-color: rgba(230,168,23,.17);
+      box-shadow: 0 12px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.045); }
+    .summary-box { position: relative; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.4), 0 0 0 1px rgba(230,168,23,.06); }
+    .summary-box::after { content: ""; position: absolute; top: 0; left: -70%; width: 40%; height: 100%; pointer-events: none;
+      background: linear-gradient(100deg, transparent, rgba(255,226,154,.11), transparent); transform: skewX(-20deg); animation: sweep 7s ease-in-out infinite; }
+    @keyframes sweep { 0%,55% { left: -70%; } 100% { left: 140%; } }
+    .card:nth-child(2) { animation-delay: .07s; }
+    .card:nth-child(3) { animation-delay: .14s; }
+    .card:nth-child(4) { animation-delay: .21s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .card-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; vertical-align: middle;
+      background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+    .stat-value { text-shadow: 0 0 20px rgba(230,168,23,.35); }
+    .stat-value.bump { animation: bump .4s ease; }
+    @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
+
+    /* Интерактив */
+    .chip, .btn-ghost, .step-btn, .submit-btn, .tab-btn { transition: transform .15s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease; }
+    .chip:active, .btn-ghost:active, .step-btn:active { transform: scale(.94); }
+    .chip.active { background: linear-gradient(135deg, rgba(201,138,0,.30), rgba(230,168,23,.12));
+      box-shadow: 0 0 0 1px rgba(230,168,23,.35), 0 6px 20px rgba(201,138,0,.25); }
+    .chip-ico { margin-right: 6px; }
+    .btn-ghost:hover, .step-btn:hover { border-color: rgba(230,168,23,.4); }
+    .item-row { transition: background .3s ease, box-shadow .3s ease, padding .3s ease; border-radius: 12px; }
+    .item-row.selected { background: linear-gradient(90deg, rgba(201,138,0,.12), transparent 80%); box-shadow: inset 3px 0 0 var(--accent-2); padding-left: 12px; }
+    .step-val.pop { animation: bump .35s ease; }
+    input:focus, select:focus { box-shadow: 0 0 0 3px rgba(201,138,0,.18); }
+
+    /* Кнопка отправки */
+    .bottom-bar { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .submit-btn { position: relative; overflow: hidden; }
+    .submit-btn::after { content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; pointer-events: none;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-20deg); animation: sweep2 3.8s ease-in-out infinite; }
+    .submit-btn:disabled::after { display: none; }
+    @keyframes sweep2 { 0%,60% { left: -120%; } 100% { left: 160%; } }
+    .submit-btn:active:not(:disabled) { transform: scale(.98); }
+
+    /* Модалки как нижние шторки */
+    .modal-backdrop { display: flex; align-items: flex-end; padding: 0; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s ease;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal-card { max-width: 520px; margin: 0 auto; border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateY(50px); transition: transform .4s cubic-bezier(.2,.9,.25,1); position: relative; }
+    .modal-backdrop.open .modal-card { transform: none; }
+    .modal-card::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 4px; margin: -4px auto 12px; background: rgba(255,255,255,.18); }
+
+    /* Меню */
+    .menu-cat-title { font-size: 14px; margin: 18px 0 8px; }
+    .price-list { background: rgba(11,11,13,.45); border: 1px solid var(--border); border-radius: 14px; padding: 4px 12px; }
+    .price-row { display: flex; align-items: flex-end; gap: 8px; padding: 9px 0; font-size: 14px; font-weight: 700; border-bottom: 1px solid rgba(230,168,23,.08); }
+    .price-row:last-child { border-bottom: none; }
+    .price-row em { display: block; margin-top: 2px; font-style: normal; font-weight: 500; font-size: 11px; color: var(--text-muted); }
+    .price-row i { flex: 1; min-width: 10px; margin-bottom: 6px; border-bottom: 1px dotted rgba(230,168,23,.35); }
+    .price-row b { color: var(--accent-2); white-space: nowrap; }
+    .tea-group { margin-bottom: 10px; }
+    .tea-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 6px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { display: inline-block; padding: 6px 11px; border-radius: 999px; font-size: 12px; color: var(--text-main);
+      background: rgba(201,138,0,.10); border: 1px solid var(--border); }
+
+    /* Экран успеха */
+    .success-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+      background: rgba(11,11,13,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s ease; }
+    .success-overlay.show { opacity: 1; visibility: visible; }
+    .success-card { text-align: center; transform: scale(.9); transition: transform .45s cubic-bezier(.2,1.4,.4,1); }
+    .success-overlay.show .success-card { transform: scale(1); }
+    .check-wrap { position: relative; display: inline-block; }
+    .check { width: 104px; height: 104px; filter: drop-shadow(0 0 18px rgba(230,168,23,.5)); }
+    .check-circle { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-dasharray: 151; stroke-dashoffset: 151; }
+    .check-mark { fill: none; stroke: var(--accent-2); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
+    .success-overlay.show .check-circle { animation: draw .6s .1s ease forwards; }
+    .success-overlay.show .check-mark { animation: draw .4s .55s ease forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .success-title { margin-top: 14px; font-size: 20px; font-weight: 800; color: var(--accent-2); }
+    .success-sub { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+    .sparks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+    .sparks span { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); opacity: 0; animation: spark .9s ease-out forwards; }
+    @keyframes spark { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.2); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
+  <div class="ambient"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+  <div class="grain"></div>
   <div class="container">
     <div class="header">
+      <div class="logo-mark">N</div>
       <h1>NOVA LOUNGE</h1>
+      <div class="tagline">кальян · чай · атмосфера</div>
+      <div class="welcome" id="welcomeEl"></div>
+      <div class="open-pill closed" id="openPill"><span class="live-dot"></span><span id="openText">…</span></div>
       <p>ПН–ЧТ: 12:00–02:00 · ПТ: 12:00–04:00 · СБ: 15:00–04:00 · ВС: 15:00–02:00</p>
     </div>
 
@@ -528,9 +663,9 @@
 
         <label>Зона посадки</label>
         <div class="chips" id="zoneChips">
-          <button type="button" class="chip active" data-zone="1 этаж" onclick="selectZone(this)">1 этаж</button>
-          <button type="button" class="chip" data-zone="2 этаж" onclick="selectZone(this)">2 этаж</button>
-          <button type="button" class="chip" data-zone="Стол с PS" onclick="selectZone(this)">Стол с PS</button>
+          <button type="button" class="chip active" data-zone="1 этаж" onclick="selectZone(this)"><span class="chip-ico">🛋️</span>1 этаж</button>
+          <button type="button" class="chip" data-zone="2 этаж" onclick="selectZone(this)"><span class="chip-ico">🏛️</span>2 этаж</button>
+          <button type="button" class="chip" data-zone="Стол с PS" onclick="selectZone(this)"><span class="chip-ico">🎮</span>Стол с PS</button>
         </div>
 
         <div class="item-row" style="align-items: center; border-bottom: none; padding-bottom: 0;">
@@ -712,33 +847,39 @@
           Раздел для ознакомления с ассортиментом заведения. В предзаказе доступны кальян и чай, остальное заказывается на месте.
         </p>
 
-        <div class="menu-cat-title">Кальянная карта</div>
-        <div class="item-desc">
-          • Классический кальян — 1 590 ₽<br />
-          • Бизнес-перекур (ПН–ПТ до 17:00, кальян + чай 600 мл) — 1 290 ₽<br />
-          • Комбо: 2 кальяна (ПН–ПТ после 17:00; СБ–ВС с открытия) — 2 790 ₽<br />
-          • Крепкие табаки — доплата +490 ₽ за кальян (Трофимов, Бонч, Jent cigar, Tangiers)
+        <div class="menu-cat-title">💨 Кальянная карта</div>
+        <div class="price-list">
+          <div class="price-row"><span>Классический кальян</span><i></i><b>1 590 ₽</b></div>
+          <div class="price-row"><span>Бизнес-перекур<em>ПН–ПТ до 17:00 · кальян + чай 600 мл</em></span><i></i><b>1 290 ₽</b></div>
+          <div class="price-row"><span>Комбо: 2 кальяна<em>ПН–ПТ после 17:00; СБ–ВС с открытия</em></span><i></i><b>2 790 ₽</b></div>
+          <div class="price-row"><span>Крепкие табаки, за кальян<em>Трофимов, Бонч, Jent cigar, Tangiers</em></span><i></i><b>+490 ₽</b></div>
         </div>
 
-        <div class="menu-cat-title">Чайная карта (600 мл / 1200 мл; 600 мл — только для бизнес-перекура)</div>
-        <div class="item-desc">
-          • Чёрный чай: Ассам, Чабрец, Бергамот<br />
-          • Зелёный чай: Сенча, Жасмин<br />
-          • Фруктовый чай: Чёрный с персиком, Императорский, Сладкий цитрус, Апельсиновое печенье, 1001 ночь, Совершенство с кусочками ягод, Индийское лето, Спелый барбарис, Чёрный чай с малиной и мятой<br />
-          • Травяной чай: Ройбуш Апельсин и мёд, Турецкое яблоко, Японская липа, Матэ, Иван чай, Весёлый фрукт
-        </div>
+        <div class="menu-cat-title">🍵 Чайная карта</div>
+        <div class="item-desc" style="margin: -2px 0 10px;">600 мл / 1200 мл; 600 мл — только для бизнес-перекура</div>
+        <div class="tea-group"><div class="tea-group-title">Чёрный чай</div><div class="pills"><span class="pill">Ассам</span><span class="pill">Чабрец</span><span class="pill">Бергамот</span></div></div>
+        <div class="tea-group"><div class="tea-group-title">Зелёный чай</div><div class="pills"><span class="pill">Сенча</span><span class="pill">Жасмин</span></div></div>
+        <div class="tea-group"><div class="tea-group-title">Фруктовый чай</div><div class="pills"><span class="pill">Чёрный с персиком</span><span class="pill">Императорский</span><span class="pill">Сладкий цитрус</span><span class="pill">Апельсиновое печенье</span><span class="pill">1001 ночь</span><span class="pill">Совершенство с кусочками ягод</span><span class="pill">Индийское лето</span><span class="pill">Спелый барбарис</span><span class="pill">Чёрный чай с малиной и мятой</span></div></div>
+        <div class="tea-group"><div class="tea-group-title">Травяной чай</div><div class="pills"><span class="pill">Ройбуш Апельсин и мёд</span><span class="pill">Турецкое яблоко</span><span class="pill">Японская липа</span><span class="pill">Матэ</span><span class="pill">Иван чай</span><span class="pill">Весёлый фрукт</span></div></div>
 
-        <div class="menu-cat-title">Напитки</div>
-        <div class="item-desc">
-          Лимонады, соки, газированные и безалкогольные напитки, бутылочное пиво.
-        </div>
+        <div class="menu-cat-title">🥤 Напитки</div>
+        <div class="pills"><span class="pill">Лимонады</span><span class="pill">Соки</span><span class="pill">Газированные напитки</span><span class="pill">Безалкогольные напитки</span><span class="pill">Бутылочное пиво</span></div>
 
-        <div class="menu-cat-title">Закуски и десерты</div>
-        <div class="item-desc">
-          • Закуски: орехи, фисташки, мясные закуски, снеки к напиткам<br />
-          • Десерты: чизкейк
-        </div>
+        <div class="menu-cat-title">🥜 Закуски и десерты</div>
+        <div class="tea-group"><div class="tea-group-title">Закуски</div><div class="pills"><span class="pill">Орехи</span><span class="pill">Фисташки</span><span class="pill">Мясные закуски</span><span class="pill">Снеки к напиткам</span></div></div>
+        <div class="tea-group"><div class="tea-group-title">Десерты</div><div class="pills"><span class="pill">Чизкейк</span></div></div>
       </div>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+      <div class="check-wrap">
+        <svg class="check" viewBox="0 0 52 52"><circle class="check-circle" cx="26" cy="26" r="24"/><path class="check-mark" d="M14 27l8 8 16-17"/></svg>
+        <div class="sparks" id="sparks"></div>
+      </div>
+      <div class="success-title">Бронь отправлена</div>
+      <div class="success-sub">Ждём вас в NOVA LOUNGE</div>
     </div>
   </div>
 
@@ -790,7 +931,104 @@
       } catch (e) {}
     }
 
+    function haptic(kind) {
+      try {
+        const h = tg && tg.HapticFeedback;
+        if (!h) return;
+        if (kind === "ok") h.notificationOccurred("success");
+        else if (kind === "err") h.notificationOccurred("error");
+        else h.selectionChanged();
+      } catch (e) {}
+    }
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".chip, .step-btn, .btn-ghost, .tab-btn, .checkbox-row")) haptic("select");
+    });
+
+    function pop(el) {
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+    }
+
+    let shownTotal = 0;
+    let totalRaf = null;
+    function animateTotal(to) {
+      const el = document.getElementById("totalPriceEl");
+      const fmt = (n) => `${n.toLocaleString("ru-RU")} ₽`;
+      if (to === shownTotal) {
+        el.textContent = fmt(to);
+        return;
+      }
+      cancelAnimationFrame(totalRaf);
+      const from = shownTotal;
+      const t0 = performance.now();
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
+      const tick = (now) => {
+        const t = Math.min(1, (now - t0) / 380);
+        const k = 1 - Math.pow(1 - t, 3);
+        shownTotal = t < 1 ? Math.round(from + (to - from) * k) : to;
+        el.textContent = fmt(shownTotal);
+        if (t < 1) totalRaf = requestAnimationFrame(tick);
+      };
+      totalRaf = requestAnimationFrame(tick);
+    }
+
+    // Статус «Открыто сейчас» по графику
+    const SCHEDULE = { 1: [12, 2], 2: [12, 2], 3: [12, 2], 4: [12, 2], 5: [12, 4], 6: [15, 4], 0: [15, 2] };
+    function updateOpenStatus() {
+      const now = new Date();
+      const dow = now.getDay();
+      const h = now.getHours() + now.getMinutes() / 60;
+      const [s, e] = SCHEDULE[dow];
+      const prevEnd = SCHEDULE[(dow + 6) % 7][1];
+      const pad = (n) => String(n).padStart(2, "0") + ":00";
+      const pill = document.getElementById("openPill");
+      const txt = document.getElementById("openText");
+      if (h >= s) {
+        pill.classList.remove("closed");
+        txt.textContent = `Открыто сейчас · до ${pad(e)}`;
+      } else if (h < prevEnd) {
+        pill.classList.remove("closed");
+        txt.textContent = `Открыто сейчас · до ${pad(prevEnd)}`;
+      } else {
+        pill.classList.add("closed");
+        txt.textContent = `Закрыто · откроемся в ${pad(s)}`;
+      }
+    }
+
+    function initVisuals() {
+      updateOpenStatus();
+      setInterval(updateOpenStatus, 60000);
+      const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+      if (u && u.first_name) {
+        document.getElementById("welcomeEl").textContent = `Добро пожаловать, ${u.first_name} ✨`;
+        const nameInput = document.getElementById("guestNameInput");
+        if (!nameInput.value) nameInput.value = u.first_name;
+      }
+    }
+
+    function showSuccess() {
+      const host = document.getElementById("sparks");
+      host.innerHTML = "";
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement("span");
+        const a = (Math.PI * 2 * i) / 22 + Math.random() * 0.3;
+        const d = 90 + Math.random() * 80;
+        s.style.setProperty("--x", `${Math.cos(a) * d}px`);
+        s.style.setProperty("--y", `${Math.sin(a) * d}px`);
+        s.style.animationDelay = `${0.55 + Math.random() * 0.15}s`;
+        host.appendChild(s);
+      }
+      document.getElementById("successOverlay").classList.add("show");
+    }
+    function hideSuccess() {
+      document.getElementById("successOverlay").classList.remove("show");
+    }
+
     function notify(msg) {
+      haptic("err");
       try {
         if (tg && tg.showAlert) return tg.showAlert(msg);
       } catch (e) {}
@@ -991,6 +1229,7 @@
 
     function switchTab(tab) {
       const isBooking = tab === "booking";
+      document.querySelector(".tabs").dataset.tab = tab;
       document.getElementById("bookingView").classList.toggle("hidden", !isBooking);
       document.getElementById("menuView").classList.toggle("hidden", isBooking);
       document.getElementById("bottomBar").classList.toggle("hidden", !isBooking);
@@ -1022,12 +1261,14 @@
     function changeGuests(delta) {
       state.guests = Math.min(30, Math.max(1, state.guests + delta));
       document.getElementById("guestsVal").textContent = state.guests;
+      pop(document.getElementById("guestsVal"));
     }
 
     function changeCount(key, delta) {
       const next = Math.max(0, (state.counts[key] || 0) + delta);
       state.counts[key] = next;
       document.getElementById(`count-${key}`).textContent = next;
+      pop(document.getElementById(`count-${key}`));
       recalc();
     }
 
@@ -1174,6 +1415,9 @@
       }
 
       const { itemsSubtotal, hasAnySelection, psMinApplies, total } = computeTotals();
+      businessRow.classList.toggle("selected", state.counts.business > 0);
+      hookahRow.classList.toggle("selected", state.counts.hookah > 0);
+      comboRow.classList.toggle("selected", state.counts.combo2 > 0);
       let badgeText = schedule.label;
       let badgeClass = "badge";
 
@@ -1195,7 +1439,7 @@
         badgeClass = "badge ok";
       }
 
-      document.getElementById("totalPriceEl").textContent = `${total.toLocaleString("ru-RU")} ₽`;
+      animateTotal(total);
       document.getElementById("totalSubEl").textContent = state.onlyBooking
         ? "Без предзаказа"
         : itemsSubtotal > 0
@@ -1364,13 +1608,16 @@
         }
 
         btn.textContent = "Отправлено ✓";
+        haptic("ok");
+        showSuccess();
         setTimeout(() => {
+          hideSuccess();
           btn.disabled = false;
           btn.textContent = "ОФОРМИТЬ БРОНЬ";
           if (tg && tg.close) {
             tg.close();
           }
-        }, 900);
+        }, 2300);
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "ОФОРМИТЬ БРОНЬ";
@@ -1384,6 +1631,7 @@
     populateTimeSlots();
     populateTeaSelects();
     recalc();
+    initVisuals();
   </script>
 </body>
 </html>
