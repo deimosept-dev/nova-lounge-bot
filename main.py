@@ -13,8 +13,6 @@ from urllib.parse import parse_qsl
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
     MenuButtonWebApp,
     Message,
     WebAppInfo,
@@ -101,21 +99,10 @@ async def cmd_start(message: Message) -> None:
     except Exception as exc:
         logger.warning("Не удалось обновить MenuButton: %s", exc)
 
-    kb = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="Открыть бронь и меню",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
-                )
-            ]
-        ]
-    )
     await message.answer(
         "<b>NOVA LOUNGE</b>\n"
-        "Выберите столик, время и предзаказ кальяна или чая в мини-приложении.",
+        "Выберите столик, время и предзаказ кальяна или чая через кнопку меню рядом со строкой ввода.",
         parse_mode="HTML",
-        reply_markup=kb,
     )
 
 
