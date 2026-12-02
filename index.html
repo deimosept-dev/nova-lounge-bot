@@ -37,6 +37,10 @@
       overflow-x: hidden;
     }
 
+    body.keyboard-open {
+      padding-bottom: 24px;
+    }
+
     .container {
       max-width: 520px;
       margin: 0 auto;
@@ -497,6 +501,11 @@
       overflow: hidden;
     }
 
+    .phone-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201,138,0,.18);
+    }
+
     .phone-prefix {
       padding: 10px 10px 10px 12px;
       font-size: 14px;
@@ -511,6 +520,7 @@
       border: none !important;
       background: transparent !important;
       border-radius: 0 !important;
+      box-shadow: none !important;
     }
 
     .note-box {
@@ -604,6 +614,13 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       z-index: 20;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    body.keyboard-open .bottom-bar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(100%);
     }
 
     .bottom-inner {
@@ -1169,7 +1186,7 @@
       </div>
 
       <!-- Контакты гостя -->
-      <div class="card">
+      <div class="card" id="contactsCard">
         <div class="card-head">
           <span class="card-title">Контакты гостя</span>
         </div>
@@ -1397,8 +1414,46 @@
       }
     }
 
+    async function fetchServerPhone() {
+      const phoneInput = document.getElementById("guestPhoneInput");
+      if (!phoneInput || phoneInput.value) return;
+      try {
+        const initDataParam = tg && tg.initData ? encodeURIComponent(tg.initData) : "";
+        const res = await fetch(`/api/user-phone?initData=${initDataParam}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && data.phone && !phoneInput.value) {
+          phoneInput.value = data.phone;
+          formatPhone(phoneInput);
+        }
+      } catch (e) {}
+    }
+
+    function setupKeyboardScroll() {
+      document.addEventListener("focusin", (e) => {
+        const target = e.target;
+        if (!target || !["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+        document.body.classList.add("keyboard-open");
+        setTimeout(() => {
+          try {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (err) {}
+        }, 220);
+      });
+
+      document.addEventListener("focusout", () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
+            document.body.classList.remove("keyboard-open");
+          }
+        }, 120);
+      });
+    }
+
     function initVisuals() {
       initWheels();
+      setupKeyboardScroll();
       updateOpenStatus();
       setInterval(updateOpenStatus, 60000);
       const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
@@ -1408,6 +1463,7 @@
         if (!nameInput.value) nameInput.value = u.first_name;
       }
       applyInitialPhone();
+      fetchServerPhone();
     }
 
     function showSuccess() {
@@ -2142,6 +2198,7 @@
           signal: ctrl.signal,
           body: JSON.stringify({
             summary: lines.join("\n"),
+            phone: phoneDigits,
             state: {
               date: dateVal,
               time: timeVal,
@@ -2154,6 +2211,7 @@
               fruits,
               bowls,
               flavor: flavorVal,
+              phone: phoneDigits,
               total
             },
             user: tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null,
