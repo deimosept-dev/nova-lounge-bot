@@ -10,11 +10,13 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import (
+    KeyboardButton,
     MenuButtonWebApp,
     Message,
+    ReplyKeyboardMarkup,
     WebAppInfo,
 )
 from aiohttp import web
@@ -23,19 +25,17 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-# Можно указать несколько ID через запятую: ADMIN_CHAT_ID=123456789,987654321
 ADMIN_CHAT_IDS = [x.strip() for x in os.getenv("ADMIN_CHAT_ID", "").split(",") if x.strip()]
 WEBAPP_URL = os.getenv(
     "WEBAPP_URL", "https://nova-lounge-bot-production.up.railway.app"
 ).strip().rstrip("/")
 PORT = int(os.getenv("PORT", "8080"))
-# 1 — отклонять заявки без подтверждённой подписи Telegram
 REQUIRE_INIT_DATA = os.getenv("REQUIRE_INIT_DATA", "0").strip() == "1"
-# Антиспам-пауза между заявками от одного ключа (секунды)
 BOOKING_COOLDOWN = int(os.getenv("BOOKING_COOLDOWN", "20"))
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "index.html"
+PHONES_FILE = BASE_DIR / "phones.json"
 
 ALLOWED_ZONES = {"1 этаж", "2 этаж", "Стол с PS"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -48,6 +48,52 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
 _last_booking: dict[str, float] = {}
+_phones_lock = asyncio.Lock()
+
+
+def normalize_ru_10_digits(raw: str) -> str:
+    digits = re.sub(r"\D", "", raw or "")
+    if len(digits) == 11 and digits[0] in ("7", "8"):
+        digits = digits[1:]
+    if len(digits) == 10:
+        return digits
+    return ""
+
+
+def _load_phones_sync() -> dict[str, str]:
+    if not PHONES_FILE.exists():
+        return {}
+    try:
+        data = json.loads(PHONES_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception as exc:
+        logger.warning("Не удалось прочитать phones.json: %s", exc)
+        return {}
+
+
+def _save_phones_sync(data: dict[str, str]) -> None:
+    PHONES_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+async def save_user_phone(user_id: int | str | None, raw_phone: str) -> None:
+    if not user_id:
+        return
+    clean = normalize_ru_10_digits(raw_phone)
+    if not clean:
+        return
+    uid_str = str(user_id)
+    async with _phones_lock:
+        phones = _load_phones_sync()
+        phones[uid_str] = clean
+        _save_phones_sync(phones)
+
+
+async def get_user_phone(user_id: int | str | None) -> str:
+    if not user_id:
+        return ""
+    async with _phones_lock:
+        phones = _load_phones_sync()
+        return phones.get(str(user_id), "")
 
 
 def verify_init_data(init_data: str, token: str, max_age: int = 24 * 3600):
@@ -99,10 +145,32 @@ async def cmd_start(message: Message) -> None:
     except Exception as exc:
         logger.warning("Не удалось обновить MenuButton: %s", exc)
 
+    contact_kb = ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="📱 Поделиться номером", request_contact=True)]
+        ],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+
     await message.answer(
         "<b>NOVA LOUNGE</b>\n"
-        "Выберите столик, время и предзаказ кальяна или чая через кнопку меню рядом со строкой ввода.",
+        "Выберите столик, время и предзаказ через кнопку меню рядом со строкой ввода.\n"
+        "Можете нажать «Поделиться номером», чтобы номер подставлялся автоматически.",
         parse_mode="HTML",
+        reply_markup=contact_kb,
+    )
+
+
+@dp.message(F.contact)
+async def handle_contact(message: Message) -> None:
+    contact = message.contact
+    if not contact or not contact.phone_number:
+        return
+    target_uid = contact.user_id or (message.from_user.id if message.from_user else None)
+    await save_user_phone(target_uid, contact.phone_number)
+    await message.answer(
+        "Номер сохранён. Теперь при открытии мини-приложения он подставится автоматически."
     )
 
 
@@ -110,6 +178,14 @@ async def handle_index(request: web.Request) -> web.Response:
     if not INDEX_FILE.exists():
         return web.Response(status=404, text="index.html not found")
     return web.FileResponse(INDEX_FILE)
+
+
+async def handle_user_phone(request: web.Request) -> web.Response:
+    init_data = request.query.get("initData", "")
+    verified_user = verify_init_data(init_data, BOT_TOKEN) if init_data else None
+    uid = verified_user.get("id") if verified_user else None
+    phone = await get_user_phone(uid)
+    return web.json_response({"ok": True, "phone": phone})
 
 
 async def handle_booking(request: web.Request) -> web.Response:
@@ -159,6 +235,14 @@ async def handle_booking(request: web.Request) -> web.Response:
     if len(summary) > 3500:
         summary = summary[:3500] + "\n…"
 
+    phone_from_payload = str(payload.get("phone") or state.get("phone") or "").strip()
+    if not phone_from_payload:
+        m = re.search(r"Телефон:\s*\+7\s*([\d\s\-()]+)", summary)
+        if m:
+            phone_from_payload = m.group(1)
+    if user_obj.get("id") and phone_from_payload:
+        await save_user_phone(user_obj["id"], phone_from_payload)
+
     tg_lines = []
     if user_obj.get("id"):
         uname = f"@{user_obj['username']}" if user_obj.get("username") else "без username"
@@ -197,6 +281,7 @@ async def handle_booking(request: web.Request) -> web.Response:
 async def run_web_server() -> web.AppRunner:
     app = web.Application()
     app.router.add_get("/", handle_index)
+    app.router.add_get("/api/user-phone", handle_user_phone)
     app.router.add_post("/api/booking", handle_booking)
 
     runner = web.AppRunner(app)
