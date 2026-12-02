@@ -442,6 +442,13 @@
       margin-top: 4px;
     }
 
+    .item-price-detail {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
     .stepper {
       display: inline-flex;
       align-items: center;
@@ -1078,7 +1085,10 @@
             <div style="flex: 1;">
               <div class="item-name">Кальян классический</div>
               <div class="item-desc">Кальян — 1 590 ₽. Можно добавить чай 600 или 1200 мл</div>
-              <div class="item-price">1 590 ₽</div>
+              <div class="item-price">
+                <span id="hookahPriceEl">1 590 ₽</span>
+                <span class="item-price-detail" id="hookahPriceDetailEl"></span>
+              </div>
               <div class="row-2" style="margin-top: 8px;">
                 <div>
                   <label for="hookahTeaVolume">Объём чая</label>
@@ -1374,6 +1384,19 @@
       }
     }
 
+    function applyInitialPhone() {
+      const phoneInput = document.getElementById("guestPhoneInput");
+      if (!phoneInput || phoneInput.value) return;
+      const params = new URLSearchParams(window.location.search);
+      const queryPhone = params.get("phone") || "";
+      const savedPhone = localStorage.getItem("nova_guest_phone") || "";
+      const raw = queryPhone || savedPhone;
+      if (raw) {
+        phoneInput.value = raw;
+        formatPhone(phoneInput);
+      }
+    }
+
     function initVisuals() {
       initWheels();
       updateOpenStatus();
@@ -1384,6 +1407,7 @@
         const nameInput = document.getElementById("guestNameInput");
         if (!nameInput.value) nameInput.value = u.first_name;
       }
+      applyInitialPhone();
     }
 
     function showSuccess() {
@@ -1501,6 +1525,24 @@
     function getTeaPrice(name, volume) {
       const tea = getTeaObj(name);
       return volume === "1200" ? tea.p1200 : tea.p600;
+    }
+
+    function updateHookahCardPrice() {
+      const vol = document.getElementById("hookahTeaVolume").value;
+      const teaName = document.getElementById("hookahTeaFlavor").value;
+      const teaPrice = vol !== "none" ? getTeaPrice(teaName, vol) : 0;
+      const strongPerHookah = state.strength === "Крепкий" ? PRICES.strongExtra : 0;
+      const unitPrice = PRICES.hookah + teaPrice + strongPerHookah;
+      const qty = Math.max(1, state.counts.hookah);
+      const displayedSum = unitPrice * qty;
+
+      document.getElementById("hookahPriceEl").textContent = `${displayedSum.toLocaleString("ru-RU")} ₽`;
+
+      const parts = [];
+      if (state.counts.hookah > 1) parts.push(`${qty} × ${unitPrice.toLocaleString("ru-RU")} ₽`);
+      if (vol !== "none") parts.push(`чай ${teaPrice} ₽`);
+      if (strongPerHookah > 0) parts.push(`крепкий +${strongPerHookah} ₽`);
+      document.getElementById("hookahPriceDetailEl").textContent = parts.length ? `(${parts.join(", ")})` : "";
     }
 
     const MIN_LEAD_MINUTES = 0;
@@ -1784,6 +1826,9 @@
       if (digits.length > 6) out += "-" + digits.slice(6, 8);
       if (digits.length > 8) out += "-" + digits.slice(8, 10);
       input.value = out;
+      if (digits.length === 10) {
+        try { localStorage.setItem("nova_guest_phone", digits); } catch (e) {}
+      }
     }
 
     function openModal(id) {
@@ -1920,6 +1965,8 @@
         state.counts.combo2 = 0;
         document.getElementById("count-combo2").textContent = "0";
       }
+
+      updateHookahCardPrice();
 
       const { itemsSubtotal, hasAnySelection, psMinApplies, total } = computeTotals();
       businessRow.classList.toggle("selected", state.counts.business > 0);
