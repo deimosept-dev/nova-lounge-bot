@@ -25,7 +25,13 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-ADMIN_CHAT_IDS = [x.strip() for x in os.getenv("ADMIN_CHAT_ID", "").split(",") if x.strip()]
+
+_raw_admin_ids = os.getenv("ADMIN_CHAT_ID", "-1002674899432").strip()
+ADMIN_CHAT_IDS = [x.strip() for x in _raw_admin_ids.split(",") if x.strip()]
+
+_raw_thread_id = os.getenv("BOOKING_THREAD_ID", "314").strip()
+BOOKING_THREAD_ID = int(_raw_thread_id) if _raw_thread_id.isdigit() else 314
+
 WEBAPP_URL = os.getenv(
     "WEBAPP_URL", "https://nova-lounge-bot-production.up.railway.app"
 ).strip().rstrip("/")
@@ -134,6 +140,8 @@ def verify_init_data(init_data: str, token: str, max_age: int = 24 * 3600):
 
 @dp.message(CommandStart())
 async def cmd_start(message: Message) -> None:
+    if message.chat.type != "private":
+        return
     try:
         await bot.set_chat_menu_button(
             chat_id=message.chat.id,
@@ -169,9 +177,10 @@ async def handle_contact(message: Message) -> None:
         return
     target_uid = contact.user_id or (message.from_user.id if message.from_user else None)
     await save_user_phone(target_uid, contact.phone_number)
-    await message.answer(
-        "Номер сохранён. Теперь при открытии мини-приложения он подставится автоматически."
-    )
+    if message.chat.type == "private":
+        await message.answer(
+            "Номер сохранён. Теперь при открытии мини-приложения он подставится автоматически."
+        )
 
 
 async def handle_index(request: web.Request) -> web.Response:
@@ -265,7 +274,14 @@ async def handle_booking(request: web.Request) -> web.Response:
     for chat_id in ADMIN_CHAT_IDS:
         try:
             target = int(chat_id) if chat_id.lstrip("-").isdigit() else chat_id
-            await bot.send_message(chat_id=target, text=message_text, parse_mode="HTML")
+            send_kwargs = {
+                "chat_id": target,
+                "text": message_text,
+                "parse_mode": "HTML",
+            }
+            if BOOKING_THREAD_ID and str(target) == "-1002674899432":
+                send_kwargs["message_thread_id"] = BOOKING_THREAD_ID
+            await bot.send_message(**send_kwargs)
             sent_count += 1
         except Exception as exc:
             logger.error("Ошибка отправки в %s: %s", chat_id, exc)
