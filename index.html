@@ -315,6 +315,7 @@
 
     input[type="date"],
     input[type="text"],
+    input[type="number"],
     select {
       width: 100%;
       background: var(--bg-surface);
@@ -335,6 +336,41 @@
 
     select:disabled {
       opacity: 0.45;
+    }
+
+    .guests-block {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .guests-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .guest-custom-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guest-custom-row input[type="number"] {
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 9px;
+      max-width: 110px;
+    }
+
+    .guest-custom-hint {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     .checkbox-row {
@@ -385,6 +421,12 @@
       font-weight: 600;
       cursor: pointer;
       transition: transform .15s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease;
+    }
+
+    .chip.sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
     }
 
     .chip:active { transform: scale(.94); }
@@ -1020,7 +1062,7 @@
         </div>
       </div>
 
-      <!-- Дата, время, зона и галочка «Только бронь без предзаказа» -->
+      <!-- Дата, время, гости, зона и галочка «Только бронь без предзаказа» -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">Дата, время и зона</span>
@@ -1047,15 +1089,39 @@
           <button type="button" class="chip" data-zone="Стол с PS" onclick="selectZone(this)"><span class="chip-ico">🎮</span>Стол с PS</button>
         </div>
 
-        <div class="item-row" style="align-items: center; border-bottom: none; padding-bottom: 0;">
-          <div>
-            <div class="item-name">Количество гостей</div>
-            <div class="item-desc">Включая вас</div>
+        <div class="guests-block">
+          <div class="guests-top">
+            <div>
+              <div class="item-name">Количество гостей</div>
+              <div class="item-desc">Быстрый выбор или любое число от 1 до 30</div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeGuests(-1)">−</button>
+              <span class="step-val" id="guestsVal">2</span>
+              <button type="button" class="step-btn" onclick="changeGuests(1)">+</button>
+            </div>
           </div>
-          <div class="stepper">
-            <button type="button" class="step-btn" onclick="changeGuests(-1)">−</button>
-            <span class="step-val" id="guestsVal">2</span>
-            <button type="button" class="step-btn" onclick="changeGuests(1)">+</button>
+
+          <div class="chips" id="guestPresets" style="margin-top: 8px;">
+            <button type="button" class="chip sm active" data-guest-preset="2" onclick="setGuestPreset(2)">2</button>
+            <button type="button" class="chip sm" data-guest-preset="4" onclick="setGuestPreset(4)">4</button>
+            <button type="button" class="chip sm" data-guest-preset="6" onclick="setGuestPreset(6)">6</button>
+            <button type="button" class="chip sm" data-guest-preset="custom" onclick="focusGuestCustom()">Своё</button>
+          </div>
+
+          <div class="guest-custom-row">
+            <input
+              type="number"
+              id="guestCustomInput"
+              min="1"
+              max="30"
+              value="2"
+              inputmode="numeric"
+              enterkeyhint="done"
+              aria-label="Своё количество гостей"
+              oninput="onGuestCustomInput(this)"
+            />
+            <span class="guest-custom-hint">Можно указать 1, 3, 5, 7 и т.д.</span>
           </div>
         </div>
 
@@ -1204,7 +1270,7 @@
           />
         </div>
 
-        <div>
+        <div style="margin-bottom: 10px;">
           <label for="guestPhoneInput">Телефон</label>
           <div class="phone-wrap">
             <span class="phone-prefix">+7</span>
@@ -1218,6 +1284,18 @@
               oninput="formatPhone(this)"
             />
           </div>
+        </div>
+
+        <div>
+          <label for="guestCommentInput">Пожелания к визиту</label>
+          <input
+            type="text"
+            id="guestCommentInput"
+            maxlength="300"
+            enterkeyhint="done"
+            placeholder="Например: с чемоданом, с маленьким питомцем, у розетки"
+            oninput="recalc()"
+          />
         </div>
       </div>
     </div>
@@ -1559,6 +1637,63 @@
       }
     };
 
+    function syncGuestsUI(animate) {
+      document.getElementById("guestsVal").textContent = state.guests;
+      const customEl = document.getElementById("guestCustomInput");
+      if (customEl && document.activeElement !== customEl) {
+        customEl.value = String(state.guests);
+      }
+      document.querySelectorAll("#guestPresets .chip").forEach((btn) => {
+        const p = btn.dataset.guestPreset;
+        if (p === "custom") {
+          btn.classList.toggle("active", ![2, 4, 6].includes(state.guests));
+        } else {
+          btn.classList.toggle("active", Number(p) === state.guests);
+        }
+      });
+      if (animate) pop(document.getElementById("guestsVal"));
+    }
+
+    function setGuestPreset(n) {
+      state.guests = Math.min(30, Math.max(1, Number(n) || 2));
+      syncGuestsUI(true);
+    }
+
+    function focusGuestCustom() {
+      const customEl = document.getElementById("guestCustomInput");
+      if (!customEl) return;
+      customEl.focus();
+      customEl.select();
+    }
+
+    function onGuestCustomInput(input) {
+      if (input.value === "") {
+        document.querySelectorAll("#guestPresets .chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.guestPreset === "custom");
+        });
+        return;
+      }
+      let v = parseInt(input.value, 10);
+      if (!Number.isFinite(v)) return;
+      if (v > 30) {
+        v = 30;
+        input.value = "30";
+      } else if (v < 1) {
+        v = 1;
+        input.value = "1";
+      }
+      state.guests = v;
+      document.getElementById("guestsVal").textContent = state.guests;
+      document.querySelectorAll("#guestPresets .chip").forEach((btn) => {
+        const p = btn.dataset.guestPreset;
+        if (p === "custom") {
+          btn.classList.toggle("active", ![2, 4, 6].includes(state.guests));
+        } else {
+          btn.classList.toggle("active", Number(p) === state.guests);
+        }
+      });
+    }
+
     function populateTeaSelects() {
       document.querySelectorAll(".tea-flavor-select").forEach((sel) => {
         sel.innerHTML = ALLOWED_TEAS.map(
@@ -1859,8 +1994,7 @@
 
     function changeGuests(delta) {
       state.guests = Math.min(30, Math.max(1, state.guests + delta));
-      document.getElementById("guestsVal").textContent = state.guests;
-      pop(document.getElementById("guestsVal"));
+      syncGuestsUI(true);
     }
 
     function changeCount(key, delta) {
@@ -2067,7 +2201,7 @@
     function resetAll() {
       state.zone = "1 этаж";
       state.guests = 2;
-      document.getElementById("guestsVal").textContent = "2";
+      syncGuestsUI(false);
       state.strength = "Лёгкий";
       state.onlyBooking = false;
       state.counts = { hookah: 0, business: 0, combo2: 0 };
@@ -2095,6 +2229,7 @@
       document.getElementById("hookahTeaFlavor").selectedIndex = 0;
       document.getElementById("businessTeaFlavor").selectedIndex = 0;
       document.getElementById("flavorInput").value = "";
+      document.getElementById("guestCommentInput").value = "";
       document.getElementById("strongTobaccosBox").classList.add("hidden");
       onHookahTeaChange();
       updateAddonBadges();
@@ -2106,12 +2241,22 @@
         document.activeElement.blur();
       }
 
+      const customEl = document.getElementById("guestCustomInput");
+      if (customEl && customEl.value !== "") {
+        const parsedG = parseInt(customEl.value, 10);
+        if (Number.isFinite(parsedG)) {
+          state.guests = Math.min(30, Math.max(1, parsedG));
+          syncGuestsUI(false);
+        }
+      }
+
       const btn = document.getElementById("submitBtn");
       const dateVal = document.getElementById("dateInput").value;
       const timeVal = document.getElementById("timeInput").value;
       const nameVal = document.getElementById("guestNameInput").value.trim();
       const phoneRaw = document.getElementById("guestPhoneInput").value.trim();
       const phoneDigits = phoneRaw.replace(/\D/g, "");
+      const commentVal = document.getElementById("guestCommentInput").value.trim();
 
       const { total, psMinApplies } = computeTotals();
 
@@ -2184,6 +2329,7 @@
 
       if (nameVal) lines.push(`👤 Имя: ${nameVal}`);
       if (phoneDigits) lines.push(`📞 Телефон: +7 ${phoneRaw}`);
+      if (commentVal) lines.push(`💬 Пожелания: ${commentVal}`);
 
       btn.disabled = true;
       btn.textContent = "Отправка...";
@@ -2211,6 +2357,7 @@
               fruits,
               bowls,
               flavor: flavorVal,
+              comment: commentVal,
               phone: phoneDigits,
               total
             },
@@ -2246,6 +2393,7 @@
     setDefaultDate(false);
     populateTimeSlots(false);
     populateTeaSelects();
+    syncGuestsUI(false);
     recalc();
     initVisuals();
   </script>
